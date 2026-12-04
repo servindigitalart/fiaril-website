@@ -1,0 +1,167 @@
+---
+// Términos y condiciones de uso (D-074). An informational B2B site: no online sales, no public prices, quotes are
+// not contracts. Nothing here grants certifications, sanitary registrations, availability or clinical results.
+// Points pending confirmation are marked .pending and listed in docs/18-legal.md. Prepared for legal review.
+import LegalPage from '../components/legal/LegalPage.astro';
+import { EMPRESA } from '../content/legal';
+
+const sections = [
+  { id: 'titular', title: 'Titular del sitio' },
+  { id: 'aceptacion', title: 'Aceptación' },
+  { id: 'objeto', title: 'Objeto del sitio' },
+  { id: 'catalogo', title: 'Naturaleza informativa del catálogo' },
+  { id: 'contenidos', title: 'Descripciones, fotografías y especificaciones' },
+  { id: 'disponibilidad', title: 'Disponibilidad y cambios' },
+  { id: 'cotizaciones', title: 'Solicitudes de cotización' },
+  { id: 'precios', title: 'Precios' },
+  { id: 'contratacion', title: 'Contratación y confirmación comercial' },
+  { id: 'uso-profesional', title: 'Información médica y uso profesional' },
+  { id: 'uso-permitido', title: 'Uso permitido del sitio' },
+  { id: 'propiedad', title: 'Propiedad intelectual' },
+  { id: 'marcas', title: 'Marcas de terceros' },
+  { id: 'responsabilidad', title: 'Limitación de responsabilidad' },
+  { id: 'enlaces', title: 'Enlaces externos' },
+  { id: 'privacidad', title: 'Privacidad y datos personales' },
+  { id: 'seguridad', title: 'Seguridad y disponibilidad del sitio' },
+  { id: 'modificaciones', title: 'Modificaciones' },
+  { id: 'jurisdiccion', title: 'Legislación y jurisdicción' },
+  { id: 'contacto', title: 'Contacto' },
+];
+const n = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+---
+<LegalPage title="Términos y condiciones" crumb="Términos y condiciones" sections={sections}
+  description="Términos y condiciones de uso del sitio de FIARIL Orthopedics: catálogo informativo, solicitudes de cotización, uso profesional y propiedad intelectual."
+  lead="Las condiciones para usar este sitio. Es un sitio informativo para instituciones y profesionales de la salud: no vende en línea y una solicitud de cotización no es un pedido."
+  related={{ href: '/privacidad/', title: 'Aviso de privacidad', body: 'Qué datos recabamos en los formularios, para qué y cómo ejercer sus derechos.' }}>
+
+  <section class="clause" id="titular">
+    <h2><span class="n">{n('titular')}</span>Titular del sitio</h2>
+    <p>El sitio <strong>{EMPRESA.sitio}</strong> (el «sitio») es operado por <strong>{EMPRESA.razon}</strong> (en adelante, «FIARIL Orthopedics», «FIARIL» o «nosotros»), con domicilio en {EMPRESA.domicilio}.</p>
+  </section>
+
+  <section class="clause" id="aceptacion">
+    <h2><span class="n">{n('aceptacion')}</span>Aceptación</h2>
+    <p>Al navegar por el sitio o usar sus formularios, usted acepta estos términos. Si no está de acuerdo con ellos, le pedimos no utilizar el sitio. Si usa el sitio en nombre de una institución, declara contar con autorización para hacerlo.</p>
+  </section>
+
+  <section class="clause" id="objeto">
+    <h2><span class="n">{n('objeto')}</span>Objeto del sitio</h2>
+    <p>El sitio presenta a FIARIL Orthopedics, su catálogo de sistemas ortopédicos, su servicio de acompañamiento técnico y los medios para solicitar una cotización, enviar un mensaje, postularse a la bolsa de trabajo o ejercer derechos sobre datos personales.</p>
+    <p>El sitio <strong>no es una tienda en línea</strong>: no permite comprar, pagar ni celebrar contratos.</p>
+  </section>
+
+  <section class="clause" id="catalogo">
+    <h2><span class="n">{n('catalogo')}</span>Naturaleza informativa del catálogo</h2>
+    <p>El catálogo tiene fines informativos y de referencia. No constituye una oferta de venta ni una invitación a contratar en términos determinados. La información de cada sistema describe sus características generales para orientar a instituciones y profesionales de la salud; no sustituye la documentación técnica del fabricante ni las indicaciones de uso que acompañan a cada producto.</p>
+  </section>
+
+  <section class="clause" id="contenidos">
+    <h2><span class="n">{n('contenidos')}</span>Descripciones, fotografías y especificaciones</h2>
+    <p>Procuramos que las descripciones, medidas, materiales y fotografías sean exactas y estén actualizadas. Aun así, pueden contener errores u omisiones, y los productos pueden cambiar sin previo aviso. Las especificaciones aplicables a una operación son las que FIARIL confirme por escrito para esa operación.</p>
+    <ul>
+      <li>Las fotografías de producto muestran sistemas reales del catálogo; los colores y acabados pueden variar respecto de la pantalla.</li>
+      <li>Los <strong>modelos 3D</strong> del sitio son <strong>conceptuales</strong>: se inspiran en sistemas del catálogo, pero no reproducen el diseño, las medidas ni las especificaciones del fabricante.</li>
+      <li>Las radiografías y algunas fotografías de contexto son <strong>ilustrativas</strong> y no corresponden a pacientes, casos ni personal de FIARIL.</li>
+    </ul>
+  </section>
+
+  <section class="clause" id="disponibilidad">
+    <h2><span class="n">{n('disponibilidad')}</span>Disponibilidad y cambios</h2>
+    <p>La presencia de un producto en el catálogo no garantiza su disponibilidad, existencia en inventario ni plazo de entrega. FIARIL puede agregar, modificar o retirar productos del catálogo en cualquier momento. La disponibilidad se confirma en cada cotización.</p>
+  </section>
+
+  <section class="clause" id="cotizaciones">
+    <h2><span class="n">{n('cotizaciones')}</span>Solicitudes de cotización</h2>
+    <p>Una solicitud de cotización enviada desde el sitio es una petición de información. <strong>No es un pedido, una compra ni un contrato</strong>, y no obliga a FIARIL ni a quien la envía. FIARIL puede pedir información adicional para preparar la cotización o abstenerse de cotizar.</p>
+    <p>Cuando el sitio confirma el envío de su solicitud, significa que esta se entregó al servicio de correo de FIARIL. No implica que la cotización haya sido aceptada ni aprobada.</p>
+  </section>
+
+  <section class="clause" id="precios">
+    <h2><span class="n">{n('precios')}</span>Precios</h2>
+    <p>El sitio no publica precios. Los precios, impuestos, condiciones de pago, de entrega y cualquier otra condición comercial se informan únicamente en la cotización que FIARIL emita para cada institución.</p>
+  </section>
+
+  <section class="clause" id="contratacion">
+    <h2><span class="n">{n('contratacion')}</span>Contratación y confirmación comercial</h2>
+    <p>Una operación comercial solo existe cuando FIARIL y la institución la formalizan por los medios que acuerden (por ejemplo, la aceptación de una cotización, una orden de compra o un contrato), fuera de este sitio. Las condiciones de esa operación se rigen por lo que se pacte en ella, que prevalecerá sobre la información general del sitio.</p>
+  </section>
+
+  <section class="clause" id="uso-profesional">
+    <h2><span class="n">{n('uso-profesional')}</span>Información médica y uso profesional</h2>
+    <p>El contenido del sitio está dirigido a <strong>instituciones de salud y profesionales de la salud</strong>. No es consejo médico, no sustituye el juicio clínico de un profesional y no debe usarse para elegir, indicar ni utilizar un dispositivo médico.</p>
+    <ul>
+      <li>La selección y el uso de implantes, instrumental y equipos corresponden a profesionales calificados, conforme a las indicaciones del fabricante y a la normativa sanitaria aplicable.</li>
+      <li>FIARIL no promete ni garantiza resultados clínicos.</li>
+      <li>La información de cada producto se sujeta a su registro sanitario y a la regulación aplicable. Nada en el sitio debe entenderse como una certificación, registro o autorización que no esté expresamente acreditada por la documentación correspondiente.</li>
+    </ul>
+  </section>
+
+  <section class="clause" id="uso-permitido">
+    <h2><span class="n">{n('uso-permitido')}</span>Uso permitido del sitio</h2>
+    <p>Puede usar el sitio para consultar información y comunicarse con FIARIL. No está permitido:</p>
+    <ul>
+      <li>enviar información falsa o de terceros sin su autorización;</li>
+      <li>enviar archivos con programas maliciosos o intentar vulnerar la seguridad del sitio o de sus formularios;</li>
+      <li>usar medios automatizados para enviar formularios o extraer contenido de forma masiva;</li>
+      <li>usar el sitio de una forma que infrinja la ley o los derechos de otras personas.</li>
+    </ul>
+    <p>FIARIL puede bloquear envíos o accesos que incumplan estos términos.</p>
+  </section>
+
+  <section class="clause" id="propiedad">
+    <h2><span class="n">{n('propiedad')}</span>Propiedad intelectual</h2>
+    <p>Los textos, el diseño, la identidad gráfica, el logotipo, las fotografías de producto y demás contenidos propios del sitio pertenecen a FIARIL o se usan con autorización de sus titulares, y están protegidos por la legislación de propiedad intelectual. Puede consultarlos y compartir enlaces al sitio; para cualquier otro uso, como reproducirlos, modificarlos o distribuirlos con fines comerciales, necesita autorización previa y por escrito.</p>
+    <h3>Imágenes de terceros</h3>
+    <ul>
+      <li>Fotografía de la sección de acompañamiento técnico: U.S. Air Force, Tech. Sgt. Devin Boyer (2024), dominio público. Su uso no implica respaldo de la Fuerza Aérea ni del Departamento de Defensa de los Estados Unidos.</li>
+      <li>Radiografías ilustrativas: Mikael Häggström, M.D., Wikimedia Commons, dominio público (CC0).</li>
+    </ul>
+  </section>
+
+  <section class="clause" id="marcas">
+    <h2><span class="n">{n('marcas')}</span>Marcas de terceros</h2>
+    <p>Las denominaciones de sistemas y técnicas que aparecen en el catálogo (por ejemplo, LCP, DCP, DHS, DCS, PFNA, PHILOS, TEN o Expert) y las marcas, nombres comerciales y logotipos de terceros pertenecen a sus respectivos titulares. Se mencionan solo con fines descriptivos, para identificar el tipo de sistema, y su mención no implica afiliación, patrocinio ni respaldo de esos titulares.</p>
+  </section>
+
+  <section class="clause" id="responsabilidad">
+    <h2><span class="n">{n('responsabilidad')}</span>Limitación de responsabilidad</h2>
+    <p>En la medida en que lo permita la legislación aplicable, FIARIL no será responsable de los daños derivados de:</p>
+    <ul>
+      <li>decisiones tomadas únicamente con base en la información general del sitio, sin la confirmación de FIARIL o la documentación del fabricante;</li>
+      <li>interrupciones, errores técnicos o indisponibilidad temporal del sitio;</li>
+      <li>el contenido de sitios de terceros enlazados.</li>
+    </ul>
+    <p>Esta limitación no excluye la responsabilidad que, conforme a la ley, no pueda limitarse, ni las obligaciones que FIARIL asuma en una operación comercial formalizada.</p>
+  </section>
+
+  <section class="clause" id="enlaces">
+    <h2><span class="n">{n('enlaces')}</span>Enlaces externos</h2>
+    <p>El sitio puede incluir enlaces a sitios de terceros. FIARIL no controla esos sitios ni es responsable de su contenido, disponibilidad o políticas de privacidad. Le recomendamos revisar sus propios términos antes de usarlos.</p>
+  </section>
+
+  <section class="clause" id="privacidad">
+    <h2><span class="n">{n('privacidad')}</span>Privacidad y datos personales</h2>
+    <p>Los datos personales que envíe por los formularios del sitio se tratan conforme al <a href="/privacidad/">aviso de privacidad</a>, que explica qué datos recabamos, para qué, quién los procesa y cómo ejercer sus derechos.</p>
+  </section>
+
+  <section class="clause" id="seguridad">
+    <h2><span class="n">{n('seguridad')}</span>Seguridad y disponibilidad del sitio</h2>
+    <p>Aplicamos medidas razonables para que el sitio funcione de forma segura y continua, pero no podemos garantizar que esté libre de interrupciones o errores en todo momento. Podemos suspender el sitio o algunas de sus funciones, por ejemplo para darle mantenimiento, sin que ello genere responsabilidad para FIARIL.</p>
+  </section>
+
+  <section class="clause" id="modificaciones">
+    <h2><span class="n">{n('modificaciones')}</span>Modificaciones</h2>
+    <p>FIARIL puede modificar estos términos. La versión vigente es la publicada en esta página, con su fecha de última actualización. Los cambios se aplican desde su publicación y no afectan las operaciones comerciales ya formalizadas.</p>
+  </section>
+
+  <section class="clause" id="jurisdiccion">
+    <h2><span class="n">{n('jurisdiccion')}</span>Legislación y jurisdicción</h2>
+    <p>Estos términos se rigen por las leyes federales de los Estados Unidos Mexicanos.</p>
+    <p class="pending">Para su interpretación y cumplimiento, las partes se someten a los tribunales competentes de la ciudad de Celaya, Guanajuato, y renuncian a cualquier otro fuero que pudiera corresponderles, salvo que la ley aplicable disponga otra cosa.</p>
+  </section>
+
+  <section class="clause" id="contacto">
+    <h2><span class="n">{n('contacto')}</span>Contacto</h2>
+    <p>Para cualquier duda sobre estos términos puede usar la <a href="/contacto/">página de contacto</a>. Para asuntos de datos personales, escriba a <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a>.</p>
+  </section>
+</LegalPage>

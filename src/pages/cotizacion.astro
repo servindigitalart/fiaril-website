@@ -1,10 +1,34 @@
 ---
 // /cotizacion/ (D-050): the commercial conversion page. Navy-led, its own composition, red as the action
-// accent. Reception stays OFF (D-031): no Netlify registration, no network, an honest "not sent" state.
+// accent. The form posts to /api/enviar (Resend, D-072); success only when the message was accepted.
 import Base from '../layouts/Base.astro';
-import { Picture } from 'astro:assets';
-import instrumentRender from '../assets/renders/instrument.png';
-import { RECEPCION_ACTIVA } from '../scripts/reception';
+import { getImage } from 'astro:assets';
+import Formulario from '../components/forms/Formulario.astro';
+import Paso from '../components/forms/Paso.astro';
+import Campo from '../components/forms/Campo.astro';
+import { productos, productoUrl } from '../content/catalogo/catalogo';
+import { familia, familias } from '../content/catalogo/familias';
+
+// ?producto=<slug> from a catalogue sheet: only known slugs are accepted (forms.ts reads this map)
+const todos = await productos();
+// the contextual photograph is the product's own first catalogue photo, else its family's lead photo
+const foto = async (p: (typeof todos)[number] | undefined, caption?: string) => {
+  const img = p?.data.imagenes[0];
+  if (!img) return undefined;
+  return { src: (await getImage({ src: img.src, width: 900, format: 'webp' })).src, alt: img.alt, caption: caption ?? p!.data.nombre };
+};
+const lead = (slug: string) => { const ps = todos.filter((p) => p.data.familia === slug); return ps.find((p) => p.data.destacado) ?? ps[0]; };
+const porFamilia = Object.fromEntries(await Promise.all(familias.map(async (f) => [f.slug, await foto(lead(f.slug))])));
+const catalogo = Object.fromEntries(await Promise.all(todos.map(async (p) => [p.id, {
+  nombre: p.data.nombre,
+  familia: familia(p.data.familia).nombre,
+  url: productoUrl(p),
+  interes: ['equipos-quirurgicos', 'extraccion-revision'].includes(p.data.familia) ? 'equipamiento' : 'implantes',
+  imagen: (await foto(p)) ?? porFamilia[p.data.familia],
+}])));
+// without a product: a line of interest picks a fitting family photo; otherwise the PFNA instrument tray
+const general = (await foto(todos.find((p) => p.id === 'pfna-femur-titanio'), 'Instrumental del catálogo FIARIL 2026.'))!;
+const porInteres = { equipamiento: porFamilia['equipos-quirurgicos'], implantes: porFamilia['osteosintesis'] };
 ---
 <Base flush title="Solicitar cotización · FIARIL Orthopedics" description="Solicite una cotización de implantes, equipamiento, consumibles quirúrgicos o acompañamiento técnico.">
   <section class="quote surface-navy" data-surface="navy" aria-labelledby="quote-title">
@@ -14,10 +38,37 @@ import { RECEPCION_ACTIVA } from '../scripts/reception';
         <nav class="crumbs t-meta" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Cotización</span></nav>
         <h1 id="quote-title" class="t-title">Hablemos de su próximo procedimiento.</h1>
         <p class="t-lead">Cuéntenos qué necesita y para qué institución. Con esa información, FIARIL prepara su cotización.</p>
+        <div class="subject" data-subject>
+        <p class="context" data-product-context hidden><span class="t-meta">Consulta sobre</span><a data-product-link></a><span class="t-meta" data-product-family></span></p>
+        <script type="application/json" id="catalogo-productos" set:html={JSON.stringify(catalogo)} />
         <figure class="figure intro-figure">
-          <div class="intro-stage"><Picture src={instrumentRender} alt="" formats={['avif', 'webp']} widths={[360, 640]} sizes="(min-width: 64em) 30vw, 70vw" loading="eager" /></div>
-          <figcaption class="t-meta">Visualización conceptual: instrumento quirúrgico.</figcaption>
+          <div class="intro-stage"><img data-quote-img src={general.src} alt={general.alt} width="900" height="675" loading="eager" decoding="async" /></div>
+          <figcaption class="t-meta" data-quote-caption>{general.caption}</figcaption>
         </figure>
+        </div>
+        <script is:inline type="application/json" id="cotizacion-intereses" set:html={JSON.stringify(porInteres)} />
+        <script is:inline>
+          // runs before first paint: the photo matches ?producto= (known slugs only), else ?interes=; text, never HTML
+          (function () {
+            var q = new URLSearchParams(location.search), pick = null;
+            try {
+              var p = JSON.parse(document.getElementById('catalogo-productos').textContent || '{}')[q.get('producto') || ''];
+              pick = (p && p.imagen) || JSON.parse(document.getElementById('cotizacion-intereses').textContent || '{}')[q.get('interes') || ''] || null;
+            } catch (e) { pick = null; }
+            if (!pick || !Object.prototype.hasOwnProperty.call(pick, 'src')) return;
+            // with a product the card already names it: the photo joins the card and its caption goes
+            // forms.ts fills the same card later; filling it here too keeps the first paint whole (no shift, no empty card)
+            if (p && p.imagen) {
+              var ctx = document.querySelector('[data-product-context]'), link = ctx.querySelector('[data-product-link]');
+              link.textContent = p.nombre; link.href = p.url;
+              ctx.querySelector('[data-product-family]').textContent = p.familia;
+              ctx.hidden = false;
+              document.querySelector('[data-subject]').classList.add('has-product');
+            }
+            var img = document.querySelector('[data-quote-img]'), cap = document.querySelector('[data-quote-caption]');
+            img.src = pick.src; img.alt = pick.alt; cap.textContent = pick.caption;
+          })();
+        </script>
         <div class="include">
           <p class="t-meta">Para una cotización precisa, incluya</p>
           <ul>
@@ -29,40 +80,25 @@ import { RECEPCION_ACTIVA } from '../scripts/reception';
       </div>
 
       <div class="panel">
-        <form class="form" name="cotizacion" method="POST" novalidate
-          data-netlify={RECEPCION_ACTIVA ? 'true' : undefined} netlify-honeypot={RECEPCION_ACTIVA ? 'sitio-web' : undefined}
-          data-reception={RECEPCION_ACTIVA ? 'on' : 'off'}
-          data-pending-title="Solicitud completa, sin enviar."
-          data-pending-body="La recepción de solicitudes en línea se habilitará próximamente. Sus datos no se enviaron ni se almacenaron, y siguen en el formulario."
-          data-ok-text="Solicitud enviada. FIARIL recibió su solicitud de cotización.">
-          <input type="hidden" name="form-name" value="cotizacion" />
-          <p class="trap" aria-hidden="true"><label>No llenar este campo <input name="sitio-web" tabindex="-1" autocomplete="off" /></label></p>
-          <fieldset class="group wide">
-            <legend class="t-meta">Su solicitud</legend>
-            <div class="field"><label for="q-interes">Línea de interés</label>
-              <select id="q-interes" name="interes" required aria-describedby="q-e-interes"><option value="" selected disabled>Seleccione una opción</option><option value="implantes">Implantes</option><option value="equipamiento">Equipamiento</option><option value="consumibles">Consumibles quirúrgicos</option><option value="acompanamiento">Acompañamiento técnico</option><option value="otra">Otra</option></select>
-              <p class="error" id="q-e-interes" data-msg="Seleccione una línea de interés."></p></div>
-            <div class="field"><label for="q-mensaje">Qué necesita</label><textarea id="q-mensaje" name="mensaje" rows="5" required aria-describedby="q-h-mensaje q-e-mensaje" placeholder="Producto, cantidad, procedimiento o fecha prevista…"></textarea><p class="help" id="q-h-mensaje">Cuanto más concreto sea, más precisa podrá ser la cotización.</p><p class="error" id="q-e-mensaje" data-msg="Describa qué necesita cotizar."></p></div>
-          </fieldset>
-          <fieldset class="group wide">
-            <legend class="t-meta">Sus datos</legend>
-            <div class="pair">
-              <div class="field"><label for="q-nombre">Nombre y apellidos</label><input id="q-nombre" name="nombre" autocomplete="name" required aria-describedby="q-e-nombre" /><p class="error" id="q-e-nombre" data-msg="Indique su nombre."></p></div>
-              <div class="field"><label for="q-institucion">Institución</label><input id="q-institucion" name="institucion" autocomplete="organization" required aria-describedby="q-e-institucion" /><p class="error" id="q-e-institucion" data-msg="Indique la institución de salud."></p></div>
-              <div class="field"><label for="q-perfil">Perfil</label>
-                <select id="q-perfil" name="perfil" required aria-describedby="q-e-perfil"><option value="" selected disabled>Seleccione una opción</option><option>Compras o abastecimiento</option><option>Cirujano o cirujana</option><option>Personal de quirófano</option><option>Otro</option></select>
-                <p class="error" id="q-e-perfil" data-msg="Seleccione su perfil."></p></div>
-              <div class="field"><label for="q-correo">Correo electrónico</label><input id="q-correo" name="correo" type="email" autocomplete="email" spellcheck="false" required placeholder="nombre@institucion.mx" aria-describedby="q-e-correo" /><p class="error" id="q-e-correo" data-msg="Indique un correo válido, por ejemplo nombre@institucion.mx."></p></div>
-              <div class="field"><label for="q-telefono">Teléfono <span class="optional">(opcional)</span></label><input id="q-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" /></div>
-            </div>
-          </fieldset>
-          <div class="field wide check"><input id="q-privacidad" name="privacidad" type="checkbox" value="aceptado" required aria-describedby="q-e-privacidad" /><label for="q-privacidad">He leído el <a href="/privacidad/">aviso de privacidad</a>.</label><p class="error" id="q-e-privacidad" data-msg="Confirme que ha leído el aviso de privacidad."></p></div>
-          <div class="wide submit-row">
-            <button class="btn submit" type="submit">Solicitar cotización</button>
-            {!RECEPCION_ACTIVA && <p class="reception"><span class="reception-dot" aria-hidden="true"></span>Recepción en línea en preparación: este formulario todavía no envía datos.</p>}
-          </div>
-          <div class="wide status" role="status" aria-live="polite" tabindex="-1"></div>
-        </form>
+        <Formulario tipo="cotizacion" cta="Enviar solicitud de cotización"
+          note="Su solicitud llega por correo al equipo comercial de FIARIL, que le responderá a la dirección que indique."
+          okTitle="Solicitud enviada." okBody="El equipo comercial de FIARIL recibió su solicitud y le responderá por correo. Conserve el folio para cualquier seguimiento."
+          okAgain="Enviar otra solicitud" next={{ href: '/catalogo/', label: 'Volver al catálogo' }}>
+          <Paso n={1} title="Su solicitud" hint="Qué necesita cotizar y para qué procedimiento o fecha, si la conoce.">
+            <Campo tipo="cotizacion" name="interes" wide />
+            <Campo tipo="cotizacion" name="mensaje" wide rows={5} placeholder="Producto, cantidad, procedimiento o fecha prevista…" help="Cuanto más concreto sea, más precisa podrá ser la cotización." msg="Describa qué necesita cotizar." />
+            <Campo tipo="cotizacion" name="producto" />
+            <Campo tipo="cotizacion" name="producto_slug" />
+          </Paso>
+          <Paso n={2} title="Sus datos" hint="Para preparar la cotización a nombre de su institución y responderle.">
+            <Campo tipo="cotizacion" name="nombre" autocomplete="name" />
+            <Campo tipo="cotizacion" name="institucion" autocomplete="organization" msg="Indique la institución de salud." />
+            <Campo tipo="cotizacion" name="perfil" wide />
+            <Campo tipo="cotizacion" name="email" autocomplete="email" placeholder="nombre@institucion.mx" />
+            <Campo tipo="cotizacion" name="telefono" autocomplete="tel" inputmode="tel" />
+          </Paso>
+          <Campo slot="close" tipo="cotizacion" name="privacidad" />
+        </Formulario>
       </div>
     </div>
   </section>
@@ -90,25 +126,26 @@ import { RECEPCION_ACTIVA } from '../scripts/reception';
   .crumbs a { color: var(--color-text-muted); }
   .crumbs [aria-current] { color: var(--color-text); }
   .intro .t-title { max-width: 13ch; }
-  .intro-figure { max-width: 26rem; }
-  .intro-stage { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); background: radial-gradient(60% 70% at 50% 45%, color-mix(in srgb, var(--mineral) 12%, transparent), transparent 72%); }
-  .intro-stage :global(img) { position: absolute; inset: 4% 8%; width: 84%; height: 92%; object-fit: contain; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.45)); }
+  .subject { display: grid; gap: var(--space-m); max-width: 28rem; }
+  /* a product request: one card, the product's name once and its photograph (a thumbnail on narrow screens) */
+  .subject.has-product [data-quote-caption] { display: none; }
+  @media (max-width: 63.99em) {
+    .subject.has-product { grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: center; gap: var(--space-s); padding: var(--space-s); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); background: var(--color-surface-raised); }
+    .subject.has-product .context { padding: 0; border: 0; background: none; }
+  }
+  /* the catalogue's light box: the real photograph of the system being quoted */
+  .intro-stage { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: clip; background: var(--white); }
+  .intro-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .context { display: grid; gap: 0.15em; margin: 0; padding: var(--space-s) var(--space-m); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); background: var(--color-surface-raised); }
+  .context[hidden] { display: none; }
+  .context a { font-weight: var(--weight-heading); font-size: var(--step-1); line-height: 1.25; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .context a:hover { text-decoration: underline; } }
   .include ul { margin: var(--space-xs) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2xs); }
   .include li { display: flex; gap: 0.75em; align-items: baseline; color: var(--color-text); }
   .include li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); transform: translateY(-2px); }
 
   /* the form is the protagonist: a raised panel with grouped fields */
   .panel { background: var(--color-surface-raised); border: var(--border-width) solid var(--color-border); border-radius: 6px; padding: clamp(1.25rem, 0.8rem + 2.4vw, 2.75rem); box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.6); }
-  .panel .form { grid-template-columns: 1fr; }
-  .group { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-m); }
-  .group + .group { margin-top: var(--space-s); }
-  .group legend { padding: 0; margin-bottom: var(--space-s); color: var(--color-accent); }
-  .pair { display: grid; gap: var(--space-m) var(--space-s); }
-  @media (min-width: 40em) { .pair { grid-template-columns: 1fr 1fr; } }
-  .panel .field :is(input:not([type='checkbox']), select, textarea) { background-color: color-mix(in srgb, var(--orbital-navy) 70%, black); }
-  /* the page's action accent: signal red (white on red 6.5:1) */
-  .submit { --color-primary: var(--signal-red); --color-on-primary: var(--white); border-color: var(--signal-red); min-height: 52px; padding-inline: 1.8em; }
-  @media (hover: hover) and (pointer: fine) {
-    .submit:hover { background: color-mix(in srgb, var(--signal-red) 85%, black); color: var(--white); }
-  }
+  /* fields sit a step below the panel, in the deep navy of the page */
+  .panel { --field-bg: color-mix(in srgb, var(--orbital-navy) 70%, black); }
 </style>

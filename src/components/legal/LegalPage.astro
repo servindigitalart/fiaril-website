@@ -1,0 +1,164 @@
+---
+// Legal documents (privacy notice, terms) as an editorial reading surface (D-074): a discreet hero with the date of
+// the current version, a navigable index (sticky on wide screens, a disclosure on narrow ones) that marks the clause
+// being read, numbered clauses with anchors, the companion document and a closing contact CTA.
+import Base from '../../layouts/Base.astro';
+import { ACTUALIZACION, fechaLarga } from '../../content/legal';
+
+interface Props {
+  title: string; description: string; lead: string; crumb: string;
+  sections: { id: string; title: string }[];
+  related: { href: string; title: string; body: string };
+}
+const { title, description, lead, crumb, sections, related } = Astro.props;
+---
+<Base flush title={`${title} · FIARIL Orthopedics`} description={description}>
+  <article class="legal surface-mineral" data-surface="mineral" aria-labelledby="legal-title">
+    <header class="wrap legal-hero">
+      <nav class="crumbs t-meta" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">{crumb}</span></nav>
+      <h1 id="legal-title" class="t-title">{title}</h1>
+      <p class="t-lead">{lead}</p>
+      <dl class="legal-meta">
+        <div><dt class="t-meta">Última actualización</dt><dd><time datetime={ACTUALIZACION}>{fechaLarga(ACTUALIZACION)}</time></dd></div>
+        <div><dt class="t-meta">Documento relacionado</dt><dd><a href={related.href}>{related.title}</a></dd></div>
+      </dl>
+    </header>
+    <div class="ruler" aria-hidden="true"></div>
+
+    <div class="wrap legal-grid">
+      <nav class="toc" aria-label="Índice del documento" data-toc>
+        <details open data-toc-details>
+          <summary class="toc-summary"><span>Índice</span><span class="t-meta">{sections.length} secciones</span></summary>
+          <ol>
+            {sections.map((s, i) => (
+              <li><a href={`#${s.id}`} data-toc-link={s.id}><span class="toc-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{s.title}</span></a></li>
+            ))}
+          </ol>
+        </details>
+      </nav>
+      <div class="legal-body" data-legal-body>
+        <slot />
+        <aside class="legal-end" aria-label="Más información">
+          <a class="legal-related" href={related.href}>
+            <span class="t-meta">Documento relacionado</span>
+            <span class="legal-related-title">{related.title}</span>
+            <span class="legal-related-body">{related.body}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          </a>
+          <div class="legal-cta">
+            <p class="legal-cta-title">¿Tiene una duda sobre este documento?</p>
+            <p>Escríbanos y le responderemos por correo.</p>
+            <a class="btn" href="/contacto/">Ir a contacto</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  // the index marks the clause being read; on narrow screens the index closes after a jump
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+  const details = document.querySelector<HTMLDetailsElement>('[data-toc-details]')!;
+  const wide = matchMedia('(min-width: 64em)');
+  const sync = () => { details.open = wide.matches || details.dataset.userOpen === '1'; };
+  if (!wide.matches) details.open = false;
+  wide.addEventListener('change', sync);
+  details.querySelector('summary')!.addEventListener('click', () => { if (!wide.matches) details.dataset.userOpen = details.open ? '0' : '1'; });
+  links.forEach((a) => a.addEventListener('click', () => { if (!wide.matches) { details.open = false; details.dataset.userOpen = '0'; } }));
+  const current = (id: string) => links.forEach((a) => a.toggleAttribute('aria-current', a.dataset.tocLink === id));
+  const io = new IntersectionObserver((entries) => {
+    const v = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (v) current(v.target.id);
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  links.forEach((a) => { const s = document.getElementById(a.dataset.tocLink!); if (s) io.observe(s); });
+</script>
+
+<style>
+  .legal { padding-top: calc(var(--header-h) + var(--space-l)); padding-bottom: var(--space-xl); }
+  .legal-hero { display: grid; gap: var(--space-m); padding-bottom: var(--space-l); }
+  .crumbs { display: flex; gap: 0.6em; }
+  .crumbs a { color: var(--color-text-muted); }
+  .crumbs [aria-current] { color: var(--color-text); }
+  .legal-hero .t-title { max-width: 18ch; }
+  .legal-hero .t-lead { max-width: 56ch; }
+  .legal-meta { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-xl); margin: var(--space-xs) 0 0; }
+  .legal-meta div { display: grid; gap: 0.2em; }
+  .legal-meta dd { margin: 0; font-weight: var(--weight-heading); }
+  .legal-meta a { color: var(--color-text); text-underline-offset: 0.2em; }
+  .ruler { margin-bottom: var(--space-l); }
+
+  .legal-grid { display: grid; gap: var(--space-l); }
+  @media (min-width: 64em) { .legal-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gutter); align-items: start; } }
+
+  /* index */
+  .toc { position: sticky; top: calc(var(--header-h) + var(--space-xs)); z-index: 2; }
+  .toc details { border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius); background: var(--color-surface); }
+  @media (min-width: 64em) { .toc { top: calc(var(--header-h) + var(--space-l)); } .toc details { border: 0; background: none; } }
+  .toc-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-height: 48px; padding: 0 var(--space-s); cursor: pointer; font-weight: var(--weight-heading); list-style: none; }
+  .toc-summary::-webkit-details-marker { display: none; }
+  .toc-summary::after { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-3px); transition: transform var(--dur-ui) var(--ease-out); }
+  .toc details[open] .toc-summary::after { transform: rotate(-135deg) translateY(-1px); }
+  @media (min-width: 64em) { .toc-summary { padding: 0; pointer-events: none; border-bottom: var(--border-width) solid var(--color-border-control); } .toc-summary::after { display: none; } }
+  .toc ol { list-style: none; margin: 0; padding: var(--space-2xs) var(--space-s) var(--space-s); max-height: min(60svh, 34rem); overflow: auto; }
+  @media (min-width: 64em) { .toc ol { padding: var(--space-xs) 0 0; max-height: calc(100svh - var(--header-h) - 8rem); } }
+  .toc a { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; min-height: 40px; padding: 0.45em 0; font-size: var(--type-meta); color: var(--color-text-muted); text-decoration: none; transition: color var(--dur-hover) var(--ease-out); }
+  .toc-n { font-variant-numeric: tabular-nums; }
+  .toc a[aria-current] { color: var(--color-text); font-weight: var(--weight-heading); }
+  /* "you are here": the accent dot of the header navigation */
+  .toc a[aria-current] .toc-n::before { content: ''; position: absolute; left: -0.9rem; top: 1.05em; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+  @media (max-width: 63.99em) { .toc a[aria-current] .toc-n::before { display: none; } }
+  @media (hover: hover) and (pointer: fine) { .toc a:hover { color: var(--color-text); } }
+
+  /* reading surface */
+  .legal-body { min-width: 0; max-width: 46rem; }
+  /* narrow: the collapsed index (48 px) sticks under the header, so anchors land below both */
+  .legal-body :global(.clause) { scroll-margin-top: calc(var(--header-h) + 4.5rem); padding-bottom: var(--space-l); margin-bottom: var(--space-l); border-bottom: var(--border-width) solid var(--color-border); }
+  .legal-body :global(.clause h2) { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; margin: 0 0 var(--space-s); font-size: var(--step-1); font-weight: var(--weight-heading); line-height: 1.25; letter-spacing: -0.01em; }
+  .legal-body :global(.clause h2 .n) { font-weight: var(--weight-display); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .legal-body :global(.clause > :not(h2)) { margin-left: 3rem; }
+  @media (min-width: 64em) { .legal-body :global(.clause) { scroll-margin-top: calc(var(--header-h) + var(--space-l)); } }
+  @media (max-width: 39.99em) { .legal-body :global(.clause h2) { grid-template-columns: 2.25rem minmax(0, 1fr); } .legal-body :global(.clause > :not(h2)) { margin-left: 0; } }
+  .legal-body :global(h3) { margin: var(--space-m) 0 var(--space-2xs); font-size: var(--step-0); font-weight: var(--weight-heading); }
+  .legal-body :global(p), .legal-body :global(li) { font-size: 1.0625rem; line-height: 1.7; max-width: 66ch; }
+  .legal-body :global(p) { margin: 0 0 var(--space-s); }
+  .legal-body :global(ul), .legal-body :global(ol.list) { margin-block: 0 var(--space-s); padding: 0; list-style: none; display: grid; gap: 0.35em; }
+  .legal-body :global(.clause ul > li) { position: relative; padding-left: 1.25em; }
+  .legal-body :global(.clause ul > li::before) { content: ''; position: absolute; left: 0; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+  .legal-body :global(ol.list) { counter-reset: item; }
+  .legal-body :global(ol.list > li) { position: relative; padding-left: 2em; counter-increment: item; }
+  .legal-body :global(ol.list > li::before) { content: counter(item, lower-alpha) ')'; position: absolute; left: 0; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .legal-body :global(a) { color: var(--color-text); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .legal-body :global(.clause) { overflow-wrap: break-word; }
+  .legal-body :global(strong) { font-weight: var(--weight-heading); }
+  /* data inventories: a technical table that becomes stacked rows on narrow screens */
+  /* the clause indent (3rem) is a margin: the table takes the rest, never more */
+  .legal-body :global(.data) { width: calc(100% - 3rem); margin: var(--space-xs) 0 var(--space-m); border-collapse: collapse; font-size: 0.9375rem; line-height: 1.55; }
+  .legal-body :global(.data th), .legal-body :global(.data td) { padding: 0.75em 0.9em 0.75em 0; text-align: left; vertical-align: top; border-top: var(--border-width) solid var(--color-border-control); }
+  .legal-body :global(.data thead th) { border-top: 0; padding-top: 0; font-size: var(--type-meta); font-weight: var(--weight-heading); color: var(--color-text-muted); }
+  .legal-body :global(.data tbody th) { font-weight: var(--weight-heading); width: 30%; }
+  @media (max-width: 39.99em) {
+    .legal-body :global(.data thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .legal-body :global(.data), .legal-body :global(.data tbody), .legal-body :global(.data tr), .legal-body :global(.data th), .legal-body :global(.data td) { display: block; width: auto; }
+    .legal-body :global(.data tr) { padding: 0.6em 0; border-top: var(--border-width) solid var(--color-border-control); }
+    .legal-body :global(.data th), .legal-body :global(.data td) { border: 0; padding: 0.15em 0; }
+    .legal-body :global(.data tbody th) { width: auto; }
+    .legal-body :global(.data) { width: 100%; }
+    .legal-body :global(.data td[data-h])::before { content: attr(data-h) ': '; font-weight: var(--weight-heading); color: var(--color-text-muted); }
+  }
+  .legal-body :global(.callout) { padding: var(--space-s) var(--space-m); border-left: 0; border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius); background: var(--color-surface-raised); }
+  .legal-body :global(.callout p:last-child) { margin-bottom: 0; }
+
+  /* ending: the companion document and the contact CTA */
+  .legal-end { display: grid; gap: var(--space-m); margin-top: var(--space-l); }
+  @media (min-width: 48em) { .legal-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .legal-related { position: relative; display: grid; gap: 0.3em; align-content: start; padding: var(--space-m); padding-right: 3.5rem; border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius); text-decoration: none; transition: border-color var(--dur-hover) var(--ease-out); }
+  .legal-related-title { font-size: var(--step-1); font-weight: var(--weight-heading); }
+  .legal-related-body { font-size: var(--type-meta); color: var(--color-text-muted); }
+  .legal-related svg { position: absolute; right: var(--space-m); top: 50%; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; transform: translateY(-50%); transition: transform var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .legal-related:hover { border-color: var(--color-text); } .legal-related:hover svg { transform: translate(4px, -50%); color: var(--color-accent); } }
+  .legal-cta { display: grid; gap: var(--space-xs); justify-items: start; align-content: start; padding: var(--space-m); border-radius: var(--radius); background: var(--orbital-navy); color: var(--mineral); --color-primary: var(--mineral); --color-on-primary: var(--orbital-navy); --color-focus: var(--energy-yellow); }
+  .legal-cta p { margin: 0; color: color-mix(in srgb, var(--mineral) 75%, var(--orbital-navy)); }
+  .legal-cta .legal-cta-title { font-size: var(--step-1); color: var(--mineral); }
+  .legal-cta .btn { margin-top: var(--space-xs); }
+</style>

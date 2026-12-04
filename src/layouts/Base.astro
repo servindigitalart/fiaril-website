@@ -1,9 +1,16 @@
 ---
 import '../styles/global.css';
+import '../styles/forms.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 // same hashed file the @fontsource CSS points to (Vite dedupes it): preloading it removes the font-swap layout shift
 import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Pre-launch (D-008, D-036): one switch. While false the site is noindex and emits no canonical or
+// JSON-LD; set true when the official domain goes live (and confirm `site` in astro.config.mjs).
+const INDEXABLE = false;
 
 interface Props {
   title: string;
@@ -12,14 +19,25 @@ interface Props {
   overlay?: boolean;
   /** The page's first surface runs under the header and reserves its height itself. */
   flush?: boolean;
+  /** Page-specific Open Graph image (cropped to 1200 × 630). Defaults to /og.png. */
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** Structured data, emitted only when INDEXABLE. */
+  jsonLd?: object | object[];
 }
 const {
   title,
   description = 'Tecnología ortopédica y conocimiento especializado al servicio de cada procedimiento.',
   overlay = false,
   flush = false,
+  image,
+  imageAlt = 'FIARIL Orthopedics. La precisión lo cambia todo.',
+  jsonLd,
 } = Astro.props;
-const og = new URL('/og.png', Astro.site);
+const og = image
+  ? new URL((await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 })).src, Astro.site)
+  : new URL('/og.png', Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="es">
@@ -29,7 +47,7 @@ const og = new URL('/og.png', Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f7f7" />
-    <meta name="robots" content="noindex" /><!-- pre-launch (D-008): remove when the official domain goes live -->
+    {INDEXABLE ? <link rel="canonical" href={canonical.href} /> : <meta name="robots" content="noindex" />}
     <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -42,8 +60,10 @@ const og = new URL('/og.png', Astro.site);
     <meta property="og:image" content={og.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="FIARIL Orthopedics. La precisión lo cambia todo." />
+    {INDEXABLE && <meta property="og:url" content={canonical.href} />}
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {INDEXABLE && jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>

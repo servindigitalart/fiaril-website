@@ -1,20 +1,25 @@
 ---
-// Home, Creative Direction V2 (docs/14): light -> operating room -> light.
-// Every statement comes from confirmed facts in PRODUCT.md. Images are labelled: renders are
-// conceptual visualisations, radiographs are illustrative CC0 images (docs/06).
+// Home: the entrance to the FIARIL world. Light (hero, about) -> navy (the six families of the catalogue)
+// -> graphite (three catalogue systems in scroll-led 3D) -> navy (technical support). The catalogue goes
+// deep; the home presents it with the same components (FamilyExplorer, Connector, Stage), photographs and
+// motion. Radiographs are illustrative CC0 images and 3D models are conceptual (docs/06).
 import Base from '../layouts/Base.astro';
-import { Image, Picture } from 'astro:assets';
-import hipRender from '../assets/renders/hip.png';
-import instrumentRender from '../assets/renders/instrument.png';
-import consumablesRender from '../assets/renders/consumables.png';
+import { Image } from 'astro:assets';
+import Stage from '../components/catalog/Stage.astro';
+import FamilyExplorer from '../components/catalog/FamilyExplorer.astro';
+import Connector from '../components/Connector.astro';
 import kneeXray from '../assets/imaging/knee-lateral.jpg';
-import hipXray from '../assets/imaging/hip-ap.jpg';
+import careImg from '../assets/acompanamiento/equipo-quirurgico.jpg';
+import { familias } from '../content/catalogo/familias';
+import { productos, productoUrl } from '../content/catalogo/catalogo';
 
-const lines = [
-  { id: 'implantes', name: 'Implantes', img: hipRender, alt: 'Visualización conceptual de una prótesis de cadera en vista explosionada: vástago, cabeza cerámica y copa.', caption: 'Visualización conceptual: prótesis de cadera.' },
-  { id: 'equipamiento', name: 'Equipamiento', img: instrumentRender, alt: 'Visualización conceptual de un instrumento quirúrgico con mango navy y punta hexagonal.', caption: 'Visualización conceptual: instrumento quirúrgico.' },
-  { id: 'consumibles', name: 'Consumibles quirúrgicos', img: consumablesRender, alt: 'Visualización conceptual de agujas de Kirschner, una broca y tornillos.', caption: 'Visualización conceptual: agujas, broca y tornillos.' },
-];
+const todos = await productos();
+// the 3D story: one system per family that has a body worth turning, each next to its real photograph
+const historia = [
+  { id: 'pfna-femur-titanio', model: 'pfna', texto: 'Clavo intramedular de titanio para fémur proximal, con hoja helicoidal y bloqueo distal.' },
+  { id: 'placas-lcp-titanio', model: 'lcp', texto: 'Placas de compresión con bloqueo angular en Ti‑6Al‑4V: los tornillos se fijan a la placa y forman una estructura estable.' },
+  { id: 'hemiartroplastia-cadera-thompson-lazcano', model: 'thompson', texto: 'Prótesis parcial de cadera en acero inoxidable: vástago y cabeza femoral en una sola pieza.' },
+].map((h) => { const p = todos.find((x) => x.id === h.id)!; return { ...h, p }; });
 ---
 <Base title="FIARIL Orthopedics · La precisión lo cambia todo." overlay>
   <!-- ============ ACT I · LIGHT ============ -->
@@ -27,17 +32,19 @@ const lines = [
         <p class="t-lead hero-lede" data-clear>Tecnología ortopédica y conocimiento especializado al servicio de cada procedimiento.</p>
         <div class="hero-actions" data-clear>
           <a class="btn" href="/cotizacion/">Solicitar cotización</a>
-          <a class="btn btn--ghost" href="#especialidades">Explorar especialidades</a>
+          <a class="btn btn--ghost" href="/catalogo/">Explorar el catálogo</a>
         </div>
       </div>
       <div class="hero-foot">
-        <p class="signature" data-clear translate="no">Ortopedia en movimiento.</p>
-        <button class="field-toggle" type="button" data-clear hidden>Pausar animación</button>
+        <Connector href="#especialidades" label="Seis familias de sistemas" detail={`${todos.length} sistemas del catálogo 2026, con fotografías reales`} data-clear />
+        <div class="hero-sign">
+          <p class="signature" data-clear translate="no">Ortopedia en movimiento.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="nosotros" class="surface-mist section about" data-surface="mist" aria-labelledby="about-title">
+  <section id="nosotros" class="surface-mist section section--tight about" data-surface="mist" aria-labelledby="about-title">
     <div class="ruler" aria-hidden="true"></div>
     <div class="wrap about-grid">
       <div class="about-copy">
@@ -58,85 +65,69 @@ const lines = [
   </section>
   <div class="band-into surface-mist" style="--band: var(--orbital-navy)" aria-hidden="true"></div>
 
-  <!-- ============ ACT II · OPERATING ROOM ============ -->
-  <section id="especialidades" class="surface-navy section lines" data-surface="navy" aria-labelledby="lines-title">
+  <!-- ============ ACT II · THE CATALOGUE ============ -->
+  <section id="especialidades" class="surface-navy section section--tight lines" data-surface="navy" aria-labelledby="lines-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="lines-title" class="t-title" data-reveal>Especialidades</h2>
-        <p class="t-lead" data-reveal style="--i: 1">Tres líneas de suministro para cirugía ortopédica.</p>
+        <p class="t-lead" data-reveal style="--i: 1">{todos.length} sistemas del catálogo 2026 en {familias.length} familias, de los equipos de corte a la revisión. Señale una familia para ver sus sistemas.</p>
       </div>
-      <ol class="lines-list">
-        {lines.map((l) => (
-          <li class="line">
-            <figure class="figure line-figure" data-reveal="mask">
-              <div class="line-stage">
-                <div class="parallax"><Picture src={l.img} alt={l.alt} formats={['avif', 'webp']} widths={[420, 720, 1080]} sizes="(min-width: 64em) 46vw, 92vw" loading="lazy" /></div>
-              </div>
-              <figcaption class="t-meta">{l.caption}</figcaption>
-            </figure>
-            <div class="line-copy">
-              <h3 class="t-subtitle" data-reveal>{l.name}</h3>
-              <a class="btn btn--ghost" href={`/cotizacion/?interes=${l.id}`} data-reveal style="--i: 1">Solicitar información</a>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <p class="t-lead lines-note" data-reveal>El catálogo por especialidad se publicará en esta sección. Mientras tanto, solicite información sobre el producto o el procedimiento que necesita.</p>
+      <FamilyExplorer id="home-fx" />
+      <div class="lines-next">
+        <a class="btn" href="/catalogo/">Explorar el catálogo completo</a>
+        <Connector href="#tecnologia" label="Tecnología ortopédica" detail="Tres sistemas del catálogo, en 3D" />
+      </div>
     </div>
   </section>
   <div class="fade-between" style="--from: var(--orbital-navy); --to: var(--graphite)" aria-hidden="true"></div>
 
-  <section id="tecnologia" class="surface-graphite section tech" data-surface="graphite" aria-labelledby="tech-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="tech-title" class="t-title" data-reveal>Tecnología ortopédica</h2>
-        <p class="t-lead" data-reveal style="--i: 1">Anatomía, materiales y geometría, en una visualización que se puede recorrer.</p>
-      </div>
-      <div class="tech-grid">
-        <div class="viewer" data-reveal="mask">
-          <div class="viewer-stage">
-            <Picture class="viewer-fallback" src={hipRender} alt="" formats={['avif', 'webp']} widths={[420, 720]} sizes="(min-width: 64em) 40vw, 80vw" loading="lazy" />
-            <canvas class="viewer-canvas" role="img" aria-label="Visualización 3D conceptual de una prótesis de cadera."></canvas>
-            <button class="motion-toggle" type="button" data-label-pause="Pausar el movimiento de la visualización 3D" data-label-play="Reanudar el movimiento de la visualización 3D" aria-label="Pausar el movimiento de la visualización 3D" hidden><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="0.8"/><rect x="9.4" y="3" width="2.6" height="10" rx="0.8"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.1v9.8c0 .5.5.8.9.5l7.5-4.9a.6.6 0 0 0 0-1L6.1 2.6c-.4-.3-.9 0-.9.5z"/></svg></button>
-          </div>
-          <div class="viewer-controls">
-            <div class="seg" role="group" aria-label="Modelo">
-              <button type="button" aria-pressed="true" data-model="hip">Prótesis de cadera</button>
-              <button type="button" aria-pressed="false" data-model="plate">Placa de fijación</button>
-            </div>
-            <div class="seg" role="group" aria-label="Vista">
-              <button type="button" aria-pressed="true" data-view="material">Material</button>
-              <button type="button" aria-pressed="false" data-view="geometry">Geometría</button>
-            </div>
-          </div>
-          <p class="t-meta">Visualización conceptual. No representa productos de FIARIL ni especificaciones reales.</p>
-        </div>
-        <figure class="figure xray tech-xray" data-reveal="mask">
-          <div class="tech-frame"><Image src={hipXray} alt="Radiografía de cadera con artroplastia total." widths={[360, 560, 800]} sizes="(min-width: 64em) 26vw, 80vw" loading="lazy" /></div>
-          <figcaption class="t-meta">Radiografía de cadera con artroplastia total. Imagen ilustrativa.</figcaption>
-        </figure>
-      </div>
+  <section id="tecnologia" class="surface-graphite tech" data-surface="graphite" aria-labelledby="tech-title" data-stage>
+    <div class="wrap section-head tech-head">
+      <h2 id="tech-title" class="t-title" data-reveal>Tecnología ortopédica</h2>
+      <p class="t-lead" data-reveal style="--i: 1">Tres sistemas del catálogo, del clavo intramedular a la prótesis de cadera. El modelo gira mientras usted avanza.</p>
     </div>
+    <div class="tech-story">
+      <div class="tech-visual" aria-hidden="true"><canvas class="tech-canvas"></canvas></div>
+      <ol class="wrap tech-steps">
+        {historia.map((h, i) => (
+          <li class="tech-step" data-model={h.model}>
+            <div class="tech-copy">
+              <h3 class="t-subtitle">{h.p.data.nombre}</h3>
+              <p class="tech-text">{h.texto}</p>
+              <a class="tech-photo" href={productoUrl(h.p)}>
+                <Stage src={h.p.data.imagenes[0].src} alt={h.p.data.imagenes[0].alt} ratio="3 / 2" sizes="(min-width: 64em) 30vw, 88vw" widths={[480, 800]} />
+                <span class="tech-link">Ver la ficha del sistema<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg></span>
+              </a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="wrap"><p class="t-meta tech-note">Modelos 3D conceptuales inspirados en los sistemas del catálogo: no reproducen el diseño, las medidas ni las especificaciones del fabricante. Las fotografías muestran el producto real.</p></div>
   </section>
-  <div class="fade-between" style="--from: var(--graphite); --to: var(--orbital-navy)" aria-hidden="true"></div>
-
-  <section id="acompanamiento" class="surface-navy section care" data-surface="navy" aria-labelledby="care-title">
-    <canvas class="care-field" aria-hidden="true"></canvas>
-    <button class="motion-toggle care-toggle" type="button" data-label-pause="Pausar la animación del fondo" data-label-play="Reanudar la animación del fondo" aria-label="Pausar la animación del fondo" hidden><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="0.8"/><rect x="9.4" y="3" width="2.6" height="10" rx="0.8"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.1v9.8c0 .5.5.8.9.5l7.5-4.9a.6.6 0 0 0 0-1L6.1 2.6c-.4-.3-.9 0-.9.5z"/></svg></button>
+  <div class="fade-between" style="--from: var(--graphite); --to: var(--care-night)" aria-hidden="true"></div>
+  <section id="acompanamiento" class="surface-navy care" data-surface="navy" aria-labelledby="care-title">
+    <figure class="care-photo">
+      <div class="care-frame">
+        <Image src={careImg} alt="Tres cirujanos con gorro, cubrebocas y bata, inclinados sobre el campo quirúrgico bajo la lámpara del quirófano." widths={[800, 1200, 1800, 2600]} sizes="(min-width: 64em) 64vw, 100vw" loading="lazy" />
+        <span class="care-screen" aria-hidden="true"></span>
+        <span class="crop crop--tr" aria-hidden="true"></span>
+        <span class="crop crop--bl" aria-hidden="true"></span>
+      </div>
+    </figure>
     <div class="wrap care-grid">
       <h2 id="care-title" class="t-title" data-reveal>En el quirófano, junto al equipo quirúrgico.</h2>
-      <div class="care-body">
-        <p class="t-lead" data-reveal style="--i: 1">Además de suministrar el material, FIARIL acompaña técnicamente a los equipos durante el procedimiento quirúrgico.</p>
-        <a class="btn" href="/cotizacion/?interes=acompanamiento" data-reveal style="--i: 2">Consultar acompañamiento técnico</a>
-      </div>
+      <p class="t-lead" data-reveal style="--i: 1">Además de suministrar el material, FIARIL acompaña técnicamente a los equipos durante el procedimiento quirúrgico.</p>
+      <a class="btn" href="/cotizacion/?interes=acompanamiento" data-reveal style="--i: 2">Consultar acompañamiento técnico</a>
     </div>
   </section>
+  <div class="fade-between" style="--from: var(--care-night); --to: var(--orbital-navy)" aria-hidden="true"></div>
 </Base>
 
 <script>
   import field from '../lab/f05-precision-field';
   import type { Rect } from '../lab/f05-precision-field';
-  import surgicalField from '../scripts/surgical-field';
+  import { initReveals } from '../scripts/reveal';
 
   // ---------- Hero field (F05) ----------
   const hero = document.querySelector<HTMLElement>('.hero')!;
@@ -156,62 +147,35 @@ const lines = [
   document.fonts.ready.then(() => control.refresh());
   hero.querySelector('.hero-foot')!.addEventListener('animationend', () => control.refresh(), { once: true });
   new MutationObserver(() => control.refresh()).observe(document.querySelector('.site-header')!, { attributes: true, attributeFilter: ['data-state'] });
-  const toggle = hero.querySelector<HTMLButtonElement>('.field-toggle')!;
-  if (control.animated) {
-    let paused = false;
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => { paused = !paused; control.setPaused(paused); toggle.textContent = paused ? 'Reanudar animación' : 'Pausar animación'; });
-  }
-
-  // ---------- Discreet pause controls (D-055): icon state + accessible label; hidden when nothing moves ----------
-  function motionToggle(btn: HTMLButtonElement, control: { animated: boolean; setPaused(p: boolean): void }) {
-    if (!control.animated) return;
-    let paused = false;
-    btn.hidden = false;
-    btn.addEventListener('click', () => {
-      paused = !paused;
-      control.setPaused(paused);
-      btn.toggleAttribute('data-paused', paused);
-      btn.setAttribute('aria-label', btn.dataset[paused ? 'labelPlay' : 'labelPause']!);
-    });
-  }
 
   // ---------- Reveals (text: fade; images: mask) ----------
-  const reveal = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); reveal.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('[data-reveal]').forEach((el) => reveal.observe(el));
+  initReveals();
 
-  // ---------- 3D viewer: three.js is fetched only when the section approaches ----------
-  const viewerEl = document.querySelector<HTMLElement>('.viewer')!;
-  const lazy3d = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting) return;
-    lazy3d.disconnect();
-    const { mountViewer } = await import('../three/viewer');
-    const vcanvas = viewerEl.querySelector<HTMLCanvasElement>('.viewer-canvas')!;
-    const viewer = mountViewer(vcanvas, 'hip');
-    if (!viewer) return; // no WebGL: the static render stays
-    motionToggle(viewerEl.querySelector<HTMLButtonElement>('.motion-toggle')!, viewer);
-    const names = { hip: 'una prótesis de cadera', plate: 'una placa de fijación con tornillos' } as const;
-    const press = (group: string, btn: HTMLButtonElement) => viewerEl.querySelectorAll<HTMLButtonElement>(`[${group}]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    viewerEl.querySelectorAll<HTMLButtonElement>('[data-model]').forEach((b) => b.addEventListener('click', () => {
-      const m = b.dataset.model as keyof typeof names;
-      press('data-model', b); viewer.show(m);
-      vcanvas.setAttribute('aria-label', `Visualización 3D conceptual de ${names[m]}.`);
-    }));
-    viewerEl.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => { press('data-view', b); viewer.setWire(b.dataset.view === 'geometry'); }));
-  }, { rootMargin: '600px 0px' });
-  lazy3d.observe(viewerEl);
-
-  // ---------- Surgical lamp field (Acompañamiento) ----------
-  const care = document.querySelector<HTMLElement>('.care')!;
-  const careCanvas = care.querySelector<HTMLCanvasElement>('.care-field')!;
-  const lamp = surgicalField(careCanvas, () => [...care.querySelectorAll('.care-grid :is(h2, p, .btn)')].map((el) => {
-    const c = careCanvas.getBoundingClientRect(), r = el.getBoundingClientRect();
-    return [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top] as [number, number, number, number];
-  }));
-  document.fonts.ready.then(() => lamp.refresh());
-  motionToggle(care.querySelector<HTMLButtonElement>('.care-toggle')!, lamp);
+  // ---------- Scroll-led 3D (Tecnología) ----------
+  // three.js is fetched and started once, when the section is within 1.5 screens AND the reader has stopped
+  // scrolling for 150 ms: the remaining start-up work (staged in scroll-stage.ts) never lands mid-flick.
+  const story = document.querySelector<HTMLElement>('[data-stage]')!;
+  const lite = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData || (navigator.hardwareConcurrency || 4) < 4;
+  if (lite) story.classList.add('no-3d'); // low-power devices keep the photographs only
+  else {
+    let near = false, started = false, timer = 0;
+    const start = async () => {
+      if (started || !near) return;
+      started = true;
+      removeEventListener('scroll', settle);
+      approach.disconnect();
+      try {
+        const { mountScrollStage } = await import('../three/scroll-stage');
+        const steps = [...story.querySelectorAll<HTMLElement>('.tech-step')];
+        const stage = await mountScrollStage(story.querySelector<HTMLCanvasElement>('.tech-canvas')!, steps, steps.map((s) => s.dataset.model as 'pfna' | 'lcp' | 'thompson'));
+        if (!stage) story.classList.add('no-3d');
+      } catch { story.classList.add('no-3d'); }
+    };
+    function settle() { clearTimeout(timer); timer = window.setTimeout(start, 150); }
+    const approach = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) settle(); }, { rootMargin: '150% 0px' });
+    approach.observe(story);
+    addEventListener('scroll', settle, { passive: true });
+  }
 </script>
 
 <style>
@@ -227,17 +191,9 @@ const lines = [
   .hero-copy .t-display { max-width: 11ch; margin: 0; }
   .hero-lede { margin-top: var(--space-m); max-width: 34ch; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-l); width: fit-content; }
-  .hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s); }
+  .hero-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-s) var(--space-l); }
+  .hero-sign { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
   .signature { margin: 0; font-size: var(--type-meta); font-weight: var(--weight-heading); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-accent); }
-  .field-toggle, .seg button {
-    min-height: 44px; padding: 0 1em; border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-pill);
-    background: transparent; color: var(--color-text); font: var(--weight-ui) var(--type-meta) / 1 var(--font-sans);
-    cursor: pointer; touch-action: manipulation;
-    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
-  }
-  .field-toggle { background: var(--color-surface); }
-  :is(.field-toggle, .seg button):active { transform: scale(var(--press-scale)); }
-  @media (hover: hover) and (pointer: fine) { .field-toggle:hover { border-color: var(--color-text); } }
   @media (min-width: 64em), (orientation: landscape) and (min-width: 40em) and (max-height: 34em) {
     .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; column-gap: var(--gutter); }
     .hero-copy { grid-area: 1 / 1; align-self: center; }
@@ -276,78 +232,84 @@ const lines = [
   }
   .spec dd { margin: 0; }
 
-  /* ============ Especialidades (navy) ============ */
-  .lines-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xl); }
-  .line { display: grid; gap: var(--space-m); align-items: center; }
-  @media (min-width: 48em) {
-    .line { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gutter); }
-    /* mirrored rows keep the same proportions: the image always gets the wide track */
-    .line:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .line:nth-child(even) .line-figure { order: 2; }
-  }
-  .line-stage {
-    position: relative; aspect-ratio: 4 / 3; overflow: clip; border-radius: var(--radius);
-    /* studio light: a soft pool on the surface, the render floats in it */
-    background: radial-gradient(60% 70% at 50% 45%, color-mix(in srgb, var(--mineral) 11%, transparent), transparent 72%), var(--color-surface-raised);
-  }
-  /* explicit box + contain: the render's intrinsic size can never drive the layout */
-  .line-stage .parallax { position: absolute; inset: 0; }
-  .line-stage :global(img) { position: absolute; inset: 8% 10%; width: 80%; height: 84%; object-fit: contain; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.45)); }
-  .line-copy { display: grid; gap: var(--space-m); justify-items: start; }
-  .lines-note { margin-top: var(--space-xl); }
+  /* ============ Especialidades (navy): the catalogue's six families ============ */
+  .lines-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s) var(--space-l); margin-top: var(--space-l); }
 
-  /* ============ Tecnología (graphite) ============ */
-  .tech-grid { display: grid; gap: var(--space-l); }
-  @media (min-width: 64em) { .tech-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: var(--gutter); align-items: end; } }
-  .viewer { display: grid; gap: var(--space-s); }
-  .viewer-stage {
-    position: relative; aspect-ratio: 4 / 3; overflow: clip; border-radius: var(--radius);
-    background: radial-gradient(55% 65% at 50% 45%, color-mix(in srgb, var(--mineral) 10%, transparent), transparent 75%), var(--color-surface-raised);
+  /* ============ Tecnología (graphite): scroll-led 3D next to the real photographs ============ */
+  .tech { position: relative; padding-block: clamp(3rem, 2.25rem + 3.5vw, 5.5rem); }
+  .tech-head { margin-bottom: 0; }
+  .tech-story { position: relative; }
+  .tech-visual { position: sticky; top: var(--header-h); z-index: 2; height: 42svh; pointer-events: none;
+    background: linear-gradient(var(--graphite) 82%, color-mix(in srgb, var(--graphite) 0%, transparent)); }
+  .tech-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms var(--ease-out); }
+  .tech:global(.is-live) .tech-canvas { opacity: 1; }
+  .tech-steps { position: relative; z-index: 1; list-style: none; margin-block: 0; padding: 0; }
+  .tech-step { display: grid; align-items: center; min-height: 72svh; padding-block: var(--space-l); }
+  .tech-copy { display: grid; gap: var(--space-s); width: min(100%, 30rem); }
+  .tech-text { margin: 0; color: var(--color-text-muted); }
+  .tech-photo { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); text-decoration: none; }
+  /* one white light box for the three photographs: a portrait tray sits on it with a margin, as a print,
+     instead of beside a sampled band that can only nearly match its gradient backdrop */
+  .tech-photo :global(.stage) { background: var(--white); --stage-pad: var(--space-s); }
+  .tech-link { display: inline-flex; align-items: center; gap: 0.5em; font-weight: var(--weight-heading); color: var(--color-accent); }
+  .tech-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--dur-ui) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .tech-photo :global(img) { transition: transform 700ms var(--ease-out); }
+    .tech-photo:hover :global(img) { transform: scale(1.03); }
+    .tech-photo:hover .tech-link svg { transform: translateX(4px); }
   }
-  .viewer-stage :global(img) { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; transition: opacity var(--dur-reveal) var(--ease-out); }
-  .viewer-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity var(--dur-reveal) var(--ease-out); }
-  .viewer:global(.is-live) .viewer-canvas { opacity: 1; }
-  .viewer:global(.is-live) .viewer-stage :global(img) { opacity: 0; }
-  .viewer-controls { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); align-items: center; }
-  .seg { display: inline-flex; padding: 3px; gap: 2px; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); }
-  .seg button { border-color: transparent; color: var(--color-text-muted); }
-  .seg button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); }
-  @media (hover: hover) and (pointer: fine) { .seg button[aria-pressed='false']:hover { color: var(--color-text); } }
-  .tech-frame { aspect-ratio: 3 / 5; max-height: 70svh; }
-  .tech-xray { width: min(100%, 24rem); justify-self: center; }
-
-  /* ============ Discreet motion controls (D-055) ============ */
-  .motion-toggle {
-    position: absolute; right: var(--space-s); bottom: var(--space-s); z-index: 2;
-    display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
-    border: var(--border-width) solid var(--color-border); color: var(--color-text);
-    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-    cursor: pointer; touch-action: manipulation; opacity: 0.72;
-    transition: opacity var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
-  }
-  .motion-toggle svg { width: 14px; height: 14px; fill: currentColor; }
-  .motion-toggle .i-play, .motion-toggle[data-paused] .i-pause { display: none; }
-  .motion-toggle[data-paused] .i-play { display: block; }
-  /* paused is a state worth seeing: full opacity and an accent ring */
-  .motion-toggle[data-paused] { opacity: 1; box-shadow: 0 0 0 2px var(--color-accent); }
-  .motion-toggle:focus-visible { opacity: 1; }
-  .motion-toggle:active { transform: scale(var(--press-scale)); }
-  @media (hover: hover) and (pointer: fine) { .motion-toggle:hover { opacity: 1; border-color: var(--color-text-muted); } }
-  .care-toggle { right: var(--gutter); bottom: var(--space-m); }
-
-  /* ============ Acompañamiento (navy, surgical lamp) ============ */
-  .care { position: relative; overflow: clip; display: grid; min-height: min(52rem, 88svh); }
-  .care-field { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-  /* legibility without a hole: a soft navy veil behind the copy column; dots stay visible through it */
-  .care::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--orbital-navy) 38%, transparent), transparent 58%); }
-  .care-grid { pointer-events: none; z-index: 1; }
-  .care-grid :is(a, button) { pointer-events: auto; }
-  .care-grid { position: relative; display: grid; gap: var(--space-l); align-self: end; }
-  .care .t-title { max-width: 14ch; }
-  .care-body { display: grid; gap: var(--space-m); justify-items: start; }
+  .tech-note { margin-top: var(--space-m); max-width: 64ch; }
   @media (min-width: 64em) {
-    .care-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: var(--gutter); align-self: center; }
-    .care-body { grid-column: 1; }
+    /* the object lives in the background of the whole story; the copy keeps the left columns */
+    .tech-visual { height: calc(100svh - var(--header-h)); margin-bottom: calc(-1 * (100svh - var(--header-h))); z-index: 0; background: none; }
+    .tech-step { min-height: 86svh; }
+  }
+  .tech:global(.no-3d) .tech-visual { display: none; }
+  .tech:global(.no-3d) .tech-step { min-height: 0; }
+
+  /* ============ Acompañamiento: a real operating-room photograph on a night surface taken from its own edges ============ */
+  /* --care-night: the photograph's border (median #090b12) pulled towards navy, so the image has no box edge */
+  :global(main) { --care-night: color-mix(in srgb, var(--orbital-navy) 30%, #090b12); }
+  .care { --color-surface: var(--care-night); position: relative; display: grid; overflow: clip; }
+  .care-photo { margin: 0; }
+  .care-frame { position: relative; overflow: clip; aspect-ratio: 4 / 3; }
+  .care-frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 40%; }
+  /* the photograph dissolves into the FIARIL dot screen where it meets the copy: a halftone of the surface over
+     a soft fade (Raster Anatomy). The copy itself always sits on the solid surface (Solid Ground Rule). */
+  .care-screen {
+    position: absolute; inset: auto 0 0; height: 45%; pointer-events: none;
+    background: radial-gradient(circle, var(--care-night) 46%, transparent 52%) 0 0 / 10px 10px, linear-gradient(transparent 35%, var(--care-night));
+    -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%);
+  }
+  /* print crop marks: the technical-drawing vocabulary framing the image */
+  .crop { position: absolute; width: 22px; height: 22px; border: 0 solid color-mix(in srgb, var(--mineral) 55%, transparent); pointer-events: none; }
+  .crop--tr { top: var(--space-s); right: var(--space-s); border-width: 1px 1px 0 0; }
+  .crop--bl { display: none; }
+  .care-grid { position: relative; display: grid; gap: var(--space-m); justify-items: start; padding-block: var(--space-s) clamp(3rem, 2.25rem + 3.5vw, 5.5rem); }
+  .care .t-title { max-width: 14ch; }
+  @media (min-width: 64em) {
+    .care { --copy: min(30rem, 38vw); min-height: min(100svh, 60rem); align-items: center; }
+    /* wide: the photograph takes everything right of the copy column, full height; the copy owns solid ground */
+    .care-photo { position: absolute; inset: 0 0 0 auto; width: calc(100% - max(var(--gutter), (100% - var(--max-width)) / 2) - var(--copy) - var(--space-l)); }
+    /* no box edge anywhere: top and bottom fade into the night surface, the left edge dissolves into the screen */
+    .care-frame { height: 100%; aspect-ratio: auto; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+    .care-frame :global(img) { object-position: 50% 45%; }
+    .care-screen { inset: 0 auto 0 0; width: min(30%, 9rem); height: auto;
+      background: radial-gradient(circle, var(--care-night) 40%, transparent 46%) 0 0 / 10px 10px, linear-gradient(90deg, var(--care-night), transparent 70%);
+      -webkit-mask-image: linear-gradient(90deg, #000 25%, transparent); mask-image: linear-gradient(90deg, #000 25%, transparent); }
+    .crop--tr { top: var(--space-xl); right: var(--space-l); }
+    .crop--bl { display: block; bottom: var(--space-xl); left: max(30%, 12rem); border-width: 0 0 1px 1px; }
+    .care-grid { padding-block: clamp(4rem, 3rem + 4vw, 7rem); }
+    .care-grid > :not(.btn) { max-width: var(--copy); }
+  }
+  /* scroll-led reveal: the frame opens from the dissolve edge and the photograph settles as the section is read */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .care-frame { animation: care-open linear both; animation-timeline: view(); animation-range: entry 5% cover 40%; }
+      .care-frame :global(img) { animation: care-settle linear both; animation-timeline: view(); animation-range: entry 0% exit 0%; }
+      @keyframes care-open { from { clip-path: inset(10% 0 0 18%); } to { clip-path: inset(0); } }
+      @keyframes care-settle { from { transform: scale(1.14) translateY(-2%); } to { transform: scale(1.02) translateY(2%); } }
+    }
   }
 
 </style>

@@ -1,0 +1,210 @@
+---
+// Aviso de privacidad integral (D-074). Written against the site's REAL behaviour (fields of the four forms in
+// src/forms/definiciones.ts, the Resend + Netlify Function flow, no cookies, no analytics) and the LFPDPPP
+// published in the DOF on 20 March 2025 (verified on diputados.gob.mx, last reform DOF 14 Nov 2025).
+// Points pending confirmation by FIARIL or its counsel are marked .pending and listed in docs/18-legal.md.
+// Prepared for legal review; it is not a legal opinion.
+import LegalPage from '../../components/legal/LegalPage.astro';
+import { EMPRESA } from '../../content/legal';
+import { CV_MAX_MB, INTERES, PERFIL, MOTIVO, DERECHO } from '../../forms/definiciones';
+
+const sections = [
+  { id: 'responsable', title: 'Responsable' },
+  { id: 'datos', title: 'Datos que recabamos' },
+  { id: 'sensibles', title: 'Datos sensibles' },
+  { id: 'finalidades', title: 'Finalidades' },
+  { id: 'cotizaciones', title: 'Solicitudes de cotización' },
+  { id: 'contacto', title: 'Mensajes de contacto' },
+  { id: 'candidaturas', title: 'Candidaturas y CV' },
+  { id: 'proveedores', title: 'Proveedores de alojamiento y correo' },
+  { id: 'transferencias', title: 'Transferencias' },
+  { id: 'seguridad', title: 'Medidas de protección' },
+  { id: 'conservacion', title: 'Conservación y eliminación' },
+  { id: 'arco', title: 'Derechos ARCO' },
+  { id: 'procedimiento', title: 'Cómo ejercer sus derechos' },
+  { id: 'revocacion', title: 'Revocación del consentimiento' },
+  { id: 'limitacion', title: 'Limitación del uso o divulgación' },
+  { id: 'cookies', title: 'Cookies y tecnologías similares' },
+  { id: 'cambios', title: 'Cambios a este aviso' },
+  { id: 'autoridad', title: 'Autoridad de protección de datos' },
+  { id: 'contacto-privacidad', title: 'Contacto de privacidad' },
+];
+const n = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
+---
+<LegalPage title="Aviso de privacidad" crumb="Aviso de privacidad" sections={sections}
+  description="Aviso de privacidad integral de FIARIL Orthopedics: qué datos recabamos en los formularios del sitio, para qué, quién los procesa y cómo ejercer sus derechos ARCO."
+  lead="Qué datos personales recabamos en este sitio, para qué los usamos, quién los procesa y cómo puede ejercer sus derechos. Lo escribimos a partir de lo que el sitio realmente hace."
+  related={{ href: '/terminos/', title: 'Términos y condiciones', body: 'Las condiciones de uso del sitio y la naturaleza informativa del catálogo.' }}>
+
+  <section class="clause" id="responsable">
+    <h2><span class="n">{n('responsable')}</span>Responsable</h2>
+    <p><strong>{EMPRESA.razon}</strong> (en adelante, «FIARIL Orthopedics», «FIARIL» o «nosotros»), con domicilio en <strong>{EMPRESA.domicilio}</strong>, es responsable del tratamiento de los datos personales que usted nos proporciona a través del sitio <strong>{EMPRESA.sitio}</strong>, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares publicada en el Diario Oficial de la Federación el 20 de marzo de 2025 (la «Ley») y su Reglamento en lo aplicable.</p>
+    <p>Para cualquier asunto relacionado con sus datos personales, incluido el ejercicio de sus derechos, puede escribir a <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a> o usar el <a href="/privacidad/derechos/">formulario de derechos ARCO</a>.</p>
+  </section>
+
+  <section class="clause" id="datos">
+    <h2><span class="n">{n('datos')}</span>Datos que recabamos</h2>
+    <p>Solo recabamos los datos que usted escribe en los formularios del sitio. No pedimos datos financieros ni patrimoniales, ni datos personales sensibles.</p>
+    <table class="data">
+      <thead><tr><th scope="col">Formulario</th><th scope="col">Datos que solicita</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Solicitud de cotización</th><td data-h="Datos">Nombre y apellidos, institución, perfil ({lista(PERFIL)}), correo electrónico, teléfono (opcional), línea de interés, el producto del catálogo cuando la solicitud viene de su ficha y la descripción de lo que necesita.</td></tr>
+        <tr><th scope="row">Contacto</th><td data-h="Datos">Nombre y apellidos, correo electrónico, institución u organización (opcional), motivo del contacto y mensaje.</td></tr>
+        <tr><th scope="row">Bolsa de trabajo</th><td data-h="Datos">Nombre completo, correo electrónico, teléfono (opcional), área de interés, un mensaje breve y su CV en PDF (hasta {CV_MAX_MB} MB), con los datos que usted decida incluir en él.</td></tr>
+        <tr><th scope="row">Derechos ARCO</th><td data-h="Datos">Nombre y apellidos, correo electrónico, el derecho que desea ejercer, su relación con FIARIL (opcional), si actúa en representación del titular y la descripción de su solicitud.</td></tr>
+      </tbody>
+    </table>
+    <p>Cuando usted envía un formulario, el sitio también registra la fecha y la hora del envío y le asigna un folio. Para proteger los formularios contra envíos automatizados, el servidor usa de forma transitoria la dirección IP de la conexión para limitar el número de envíos; esa dirección no se incluye en el correo que recibimos ni se guarda en una base de datos del sitio.</p>
+    <p>No recabamos datos personales de fuentes distintas a usted a través de este sitio.</p>
+  </section>
+
+  <section class="clause" id="sensibles">
+    <h2><span class="n">{n('sensibles')}</span>Datos sensibles</h2>
+    <p>No solicitamos datos personales sensibles, como los relativos a su estado de salud, origen étnico, creencias religiosas, opiniones políticas, afiliación sindical o preferencia sexual. Los formularios no los piden y no son necesarios para ninguna de las finalidades de este aviso.</p>
+    <p>Le pedimos no incluirlos en sus mensajes ni en su CV. Si un CV o un mensaje llegara a contenerlos, no los utilizaremos para ninguna finalidad, tampoco para el proceso de selección, y podrá pedirnos su eliminación por los medios de la sección {n('procedimiento')}.</p>
+  </section>
+
+  <section class="clause" id="finalidades">
+    <h2><span class="n">{n('finalidades')}</span>Finalidades</h2>
+    <p>Usamos sus datos para las siguientes <strong>finalidades necesarias</strong>, que dan origen a la relación con usted:</p>
+    <ul>
+      <li>Atender su solicitud de cotización, preparar la cotización y dar seguimiento comercial a esa solicitud.</li>
+      <li>Responder a sus mensajes de contacto.</li>
+      <li>Recibir y evaluar su candidatura y comunicarnos con usted sobre el proceso de selección.</li>
+      <li>Atender las solicitudes de ejercicio de derechos ARCO, de revocación del consentimiento y de limitación del uso o divulgación de sus datos.</li>
+      <li>Proteger el sitio y sus formularios frente a envíos automatizados o abusivos.</li>
+    </ul>
+    <p><strong>Finalidades secundarias.</strong> Hoy no tratamos sus datos para finalidades distintas a las anteriores: no los usamos con fines de mercadotecnia, publicidad o prospección comercial, ni para elaborar perfiles. Si en el futuro quisiéramos hacerlo, actualizaremos este aviso y le pediremos su consentimiento antes de usar sus datos para una finalidad nueva.</p>
+  </section>
+
+  <section class="clause" id="cotizaciones">
+    <h2><span class="n">{n('cotizaciones')}</span>Solicitudes de cotización</h2>
+    <p>Su solicitud se envía en un solo correo electrónico al equipo comercial de FIARIL responsable de las cotizaciones. El correo incluye los datos del formulario y su dirección de correo como dirección de respuesta, para que el equipo pueda contestarle directamente.</p>
+    <p>Las líneas de interés disponibles son: {lista(INTERES)}. Si llega desde la ficha de un producto, el formulario incluye el nombre de ese producto para que sepamos de qué sistema se trata.</p>
+    <p>Usamos estos datos para preparar y enviarle la cotización y para darle seguimiento. Una solicitud de cotización no constituye un pedido ni un contrato: las condiciones de una operación concreta se acuerdan por separado (consulte los <a href="/terminos/">términos y condiciones</a>).</p>
+  </section>
+
+  <section class="clause" id="contacto">
+    <h2><span class="n">{n('contacto')}</span>Mensajes de contacto</h2>
+    <p>Los mensajes del formulario de contacto (motivos: {lista(MOTIVO)}) llegan en un solo correo al equipo de FIARIL que atiende el contacto general. Usamos sus datos únicamente para responderle y, si su mensaje corresponde a otra área, para hacerlo llegar al equipo adecuado dentro de FIARIL.</p>
+  </section>
+
+  <section class="clause" id="candidaturas">
+    <h2><span class="n">{n('candidaturas')}</span>Candidaturas y CV</h2>
+    <p>Su candidatura y su CV se envían en un solo correo al equipo de reclutamiento de FIARIL. El CV viaja como archivo adjunto de ese correo: el sitio no lo publica, no lo guarda en una base de datos y no genera un enlace público para descargarlo.</p>
+    <p>Antes del envío, el servidor comprueba que el archivo sea realmente un PDF, que no supere {CV_MAX_MB} MB y que no contenga elementos activos (por ejemplo, programas incrustados); si no cumple, lo rechaza y no se envía nada.</p>
+    <p>Usamos sus datos para evaluar su perfil frente a las oportunidades de FIARIL y para comunicarnos con usted sobre el proceso. No los usamos para otros fines ni los compartimos con otras empresas.</p>
+  </section>
+
+  <section class="clause" id="proveedores">
+    <h2><span class="n">{n('proveedores')}</span>Proveedores de alojamiento y correo</h2>
+    <p>Para operar el sitio y hacer llegar sus solicitudes, FIARIL se apoya en proveedores tecnológicos que tratan los datos <strong>por cuenta de FIARIL y siguiendo sus instrucciones</strong> (encargados, en los términos de la Ley y su Reglamento). No son terceros que reciban sus datos para fines propios:</p>
+    <table class="data">
+      <thead><tr><th scope="col">Proveedor</th><th scope="col">Servicio</th><th scope="col">Ubicación</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Netlify, Inc.</th><td data-h="Servicio">Alojamiento del sitio y ejecución de la función del servidor que valida los formularios y solicita el envío del correo.</td><td data-h="Ubicación">Estados Unidos</td></tr>
+        <tr><th scope="row">Resend</th><td data-h="Servicio">Envío del correo electrónico que contiene su solicitud. Según su documentación, conserva el contenido y los registros de los correos enviados durante 30 días.</td><td data-h="Ubicación">Estados Unidos</td></tr>
+        <tr><th scope="row">Google (Google Workspace)</th><td data-h="Servicio">Buzones de correo corporativo de FIARIL en los que se reciben las solicitudes.</td><td data-h="Ubicación">Según la infraestructura de Google</td></tr>
+      </tbody>
+    </table>
+    <p>Estos proveedores pueden registrar datos técnicos de la conexión, como la dirección IP, para prestar y proteger su servicio, conforme a sus propias políticas.</p>
+  </section>
+
+  <section class="clause" id="transferencias">
+    <h2><span class="n">{n('transferencias')}</span>Transferencias</h2>
+    <p>FIARIL <strong>no transfiere</strong> sus datos personales a terceros, nacionales o extranjeros. Por lo tanto, no le pedimos consentimiento para transferencias. Las comunicaciones a los proveedores de la sección {n('proveedores')} no son transferencias, porque los tratan por cuenta de FIARIL.</p>
+    <p>Solo comunicaríamos sus datos a terceros en los casos en que la Ley no exige su consentimiento (artículo 36), por ejemplo, cuando lo requiera una ley o lo ordene una autoridad competente.</p>
+  </section>
+
+  <section class="clause" id="seguridad">
+    <h2><span class="n">{n('seguridad')}</span>Medidas de protección</h2>
+    <p>Aplicamos medidas administrativas, técnicas y físicas para proteger sus datos contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizado. Entre ellas:</p>
+    <ul>
+      <li>El sitio se sirve solo por conexiones cifradas (HTTPS).</li>
+      <li>Las credenciales del servicio de correo se guardan únicamente en la configuración protegida del servidor, nunca en el sitio público.</li>
+      <li>El servidor valida cada envío (formato, longitud y tipo de archivo) y limita los envíos repetidos desde una misma conexión.</li>
+      <li>Los registros técnicos del servidor no contienen sus datos personales: solo el tipo de formulario, el folio y el resultado del envío.</li>
+      <li>El acceso a las solicitudes se limita a las personas de FIARIL responsables de atenderlas.</li>
+    </ul>
+    <p>Ningún sistema es completamente infalible. Si ocurriera una vulneración de seguridad que afectara de forma significativa sus derechos, se lo informaremos conforme a la Ley.</p>
+  </section>
+
+  <section class="clause" id="conservacion">
+    <h2><span class="n">{n('conservacion')}</span>Conservación y eliminación</h2>
+    <p>Conservamos sus datos solo durante el tiempo necesario para las finalidades de este aviso y para cumplir las obligaciones legales aplicables. Después, los eliminamos o los bloqueamos y suprimimos conforme a la Ley.</p>
+    <div class="callout pending">
+      <p><strong>Plazos de conservación propuestos, pendientes de confirmación por FIARIL:</strong></p>
+      <ul>
+        <li>Cotizaciones y mensajes de contacto: hasta dos años después de la última comunicación, salvo que formen parte de una relación comercial que deba documentarse por más tiempo por obligaciones fiscales o mercantiles.</li>
+        <li>Candidaturas y CV: doce meses desde su recepción; después se eliminan el correo y el archivo.</li>
+        <li>Solicitudes de derechos ARCO: el tiempo necesario para atenderlas y acreditar su atención, hasta dos años.</li>
+      </ul>
+    </div>
+    <p>Las copias en el proveedor de envío de correo se eliminan conforme a su política (30 días, según su documentación).</p>
+  </section>
+
+  <section class="clause" id="arco">
+    <h2><span class="n">{n('arco')}</span>Derechos ARCO</h2>
+    <p>Usted tiene derecho a:</p>
+    <ul>
+      <li><strong>Acceso:</strong> conocer qué datos personales suyos tenemos y para qué los usamos.</li>
+      <li><strong>Rectificación:</strong> corregirlos si son inexactos o están incompletos.</li>
+      <li><strong>Cancelación:</strong> pedir que los eliminemos de nuestros registros cuando considere que no se requieren para alguna de las finalidades de este aviso o se usan de forma indebida.</li>
+      <li><strong>Oposición:</strong> oponerse a su uso para fines específicos.</li>
+    </ul>
+    <p>También puede revocar su consentimiento y pedir que limitemos el uso o la divulgación de sus datos (secciones {n('revocacion')} y {n('limitacion')}).</p>
+  </section>
+
+  <section class="clause" id="procedimiento">
+    <h2><span class="n">{n('procedimiento')}</span>Cómo ejercer sus derechos</h2>
+    <p>Puede presentar su solicitud de cualquiera de estas formas:</p>
+    <ul>
+      <li>Con el <a href="/privacidad/derechos/">formulario de derechos ARCO</a> de este sitio.</li>
+      <li>Por correo electrónico a <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a>, con el asunto «Derechos ARCO».</li>
+    </ul>
+    <p>Conforme al artículo 28 de la Ley, su solicitud debe contener:</p>
+    <ol class="list">
+      <li>Su nombre y un correo electrónico u otro medio para comunicarle la respuesta.</li>
+      <li>Los documentos que acrediten su identidad o, en su caso, la de su representante y la representación.</li>
+      <li>La descripción clara y precisa de los datos respecto de los que busca ejercer alguno de sus derechos (salvo que se trate del derecho de acceso).</li>
+      <li>El derecho que desea ejercer y cualquier otro elemento o documento que facilite localizar los datos.</li>
+    </ol>
+    <p class="callout">Para proteger sus datos, <strong>no adjunte identificaciones en el formulario del sitio</strong>. Una vez recibida su solicitud, le escribiremos para acordar un medio seguro de acreditar su identidad.</p>
+    <p><strong>Plazos.</strong> Le comunicaremos la respuesta en un máximo de <strong>20 días hábiles</strong> desde la recepción de su solicitud y, si resulta procedente, la haremos efectiva dentro de los <strong>15 días hábiles</strong> siguientes. Cada plazo puede ampliarse una sola vez por un periodo igual cuando las circunstancias del caso lo justifiquen, lo que le notificaremos (artículo 31).</p>
+    <p><strong>Costo.</strong> El ejercicio de sus derechos es gratuito. Solo podrían cobrarse los gastos justificados de envío o de reproducción de copias, en los términos del artículo 34 de la Ley.</p>
+    <p>Derechos que puede elegir en el formulario: {lista(DERECHO)}.</p>
+  </section>
+
+  <section class="clause" id="revocacion">
+    <h2><span class="n">{n('revocacion')}</span>Revocación del consentimiento</h2>
+    <p>Puede revocar en cualquier momento el consentimiento que nos haya otorgado para el tratamiento de sus datos, por los mismos medios y con los mismos requisitos y plazos de la sección {n('procedimiento')}. Tenga en cuenta que no siempre podremos atender su revocación de forma inmediata cuando alguna obligación legal nos exija seguir tratando sus datos, y que revocarlo puede impedirnos continuar con su solicitud o con el proceso de selección.</p>
+  </section>
+
+  <section class="clause" id="limitacion">
+    <h2><span class="n">{n('limitacion')}</span>Limitación del uso o divulgación</h2>
+    <p>Puede pedirnos que limitemos el uso o la divulgación de sus datos escribiendo a <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a> o mediante el <a href="/privacidad/derechos/">formulario de derechos ARCO</a>, eligiendo «Limitación del uso o divulgación». Atenderemos su solicitud en los plazos de la sección {n('procedimiento')}.</p>
+    <p>Como no usamos sus datos con fines publicitarios ni de prospección comercial, no le enviaremos comunicaciones de ese tipo a partir de los formularios de este sitio.</p>
+  </section>
+
+  <section class="clause" id="cookies">
+    <h2><span class="n">{n('cookies')}</span>Cookies y tecnologías similares</h2>
+    <p>Este sitio <strong>no utiliza cookies</strong>, balizas web ni otras tecnologías de rastreo, propias o de terceros, y no incluye herramientas de analítica ni de publicidad. Tampoco guarda información en el almacenamiento local de su navegador. Las tipografías y los recursos del sitio se sirven desde el propio sitio, sin llamadas a servicios externos.</p>
+    <p>Si en el futuro incorporamos alguna de estas tecnologías, actualizaremos este aviso para informarle qué datos se obtienen y cómo desactivarlas.</p>
+  </section>
+
+  <section class="clause" id="cambios">
+    <h2><span class="n">{n('cambios')}</span>Cambios a este aviso</h2>
+    <p>Podemos modificar este aviso para reflejar cambios en la ley, en nuestras prácticas o en el funcionamiento del sitio. Publicaremos la versión vigente en esta página, con su fecha de última actualización al inicio. Si un cambio afectara las finalidades del tratamiento o requiriera su consentimiento, se lo informaremos de forma visible en el sitio y, cuando sea necesario, por correo electrónico.</p>
+  </section>
+
+  <section class="clause" id="autoridad">
+    <h2><span class="n">{n('autoridad')}</span>Autoridad de protección de datos</h2>
+    <p>Si considera que su derecho a la protección de sus datos personales ha sido vulnerado, o si no recibe respuesta a su solicitud en los plazos de la Ley, puede acudir ante la <strong>Secretaría Anticorrupción y Buen Gobierno</strong>, autoridad competente en la materia, para iniciar un procedimiento de protección de derechos (artículos 40 y 41 de la Ley).</p>
+  </section>
+
+  <section class="clause" id="contacto-privacidad">
+    <h2><span class="n">{n('contacto-privacidad')}</span>Contacto de privacidad</h2>
+    <p>Responsable de atender las solicitudes relacionadas con datos personales: <strong>{EMPRESA.razon}</strong>, en <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a>, o en el domicilio indicado en la sección {n('responsable')}.</p>
+  </section>
+</LegalPage>

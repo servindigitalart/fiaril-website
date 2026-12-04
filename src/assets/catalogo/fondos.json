@@ -1,0 +1,578 @@
+{
+"anatomico-bloqueado-multisegmento-titanio/01.webp": [
+null,
+"#7a797a",
+"#d6d6d6",
+"#c9cacc"
+],
+"anatomico-bloqueado-multisegmento-titanio/02.webp": [
+"#817d7c",
+null,
+"#d3d3d4",
+null
+],
+"anatomico-bloqueado-multisegmento-titanio/03.webp": [
+"#c7c7c7",
+"#cfcfcf",
+"#d3d3d3",
+"#c5c5c6"
+],
+"cerclaje-oseo/01.webp": [
+"#fefefe",
+"#fefefe",
+"#fefefe",
+"#fefefe"
+],
+"clavo-femur-anterogrado-titanio/02.webp": [
+null,
+null,
+null,
+null
+],
+"clavo-femur-anterogrado-titanio/03.webp": [
+null,
+"#e3e3e2",
+null,
+null
+],
+"clavo-femur-anterogrado-titanio/04.webp": [
+"#e5e5e5",
+"#e0e0e0",
+"#e7e7e7",
+null
+],
+"clavo-femur-anterogrado-titanio/05.webp": [
+null,
+null,
+null,
+null
+],
+"clavo-femur-anterogrado-titanio/06.webp": [
+"#e5e5e5",
+null,
+null,
+null
+],
+"clavo-femur-anterogrado-titanio/07.webp": [
+null,
+null,
+null,
+null
+],
+"clavo-tibia-expert-titanio/01.webp": [
+null,
+null,
+null,
+null
+],
+"clavo-tibia-expert-titanio/02.webp": [
+"#f0f0f0",
+"#e9e9e9",
+"#e7e7e6",
+null
+],
+"clavo-tibia-expert-titanio/03.webp": [
+null,
+"#2b2e36",
+null,
+"#c6c6c6"
+],
+"clavo-transcalcaneo-artrodesis-tobillo/01.webp": [
+null,
+"#d2d2d2",
+null,
+"#e3e3e3"
+],
+"clavo-transcalcaneo-artrodesis-tobillo/02.webp": [
+null,
+null,
+"#34353a",
+null
+],
+"clavo-transcalcaneo-artrodesis-tobillo/03.webp": [
+null,
+null,
+"#d9d6d7",
+null
+],
+"clavo-transcalcaneo-artrodesis-tobillo/04.webp": [
+null,
+null,
+null,
+null
+],
+"clavos-elasticos-ten-titanio/02.webp": [
+"#e2e0e3",
+null,
+null,
+null
+],
+"dhs-dcs-acero/01.webp": [
+"#dcdbdc",
+"#e1e0e0",
+null,
+"#e8e8e8"
+],
+"dhs-dcs-acero/02.webp": [
+null,
+null,
+null,
+null
+],
+"dhs-dcs-acero/03.webp": [
+"#c8c8c9",
+null,
+null,
+null
+],
+"dhs-dcs-acero/04.webp": [
+null,
+"#7c7979",
+null,
+"#bababc"
+],
+"dhs-dcs-acero/05.webp": [
+null,
+"#8d8988",
+null,
+null
+],
+"dhs-dcs-acero/06.webp": [
+null,
+null,
+null,
+"#c3c2c2"
+],
+"extraccion-cadera/01.webp": [
+null,
+"#d6d6d6",
+"#cecece",
+"#c5c5c5"
+],
+"extraccion-cadera/02.webp": [
+null,
+null,
+null,
+null
+],
+"extraccion-cadera/03.webp": [
+"#cccbcb",
+null,
+null,
+null
+],
+"extraccion-cadera/04.webp": [
+null,
+null,
+null,
+null
+],
+"extraccion-clavo-centromedular/03.webp": [
+null,
+null,
+"#dcdcde",
+null
+],
+"extraccion-clavo-centromedular/04.webp": [
+null,
+null,
+"#e7e5e8",
+null
+],
+"extraccion-clavo-centromedular/05.webp": [
+null,
+null,
+"#dbdadc",
+null
+],
+"extraccion-clavo-centromedular/06.webp": [
+null,
+null,
+null,
+"#d8d8da"
+],
+"extraccion-clavo-centromedular/07.webp": [
+"#d1ced1",
+null,
+null,
+null
+],
+"extraccion-tornillos-pernos/02.webp": [
+"#b8b8bb",
+null,
+null,
+null
+],
+"fijacion-externa-ao/01.webp": [
+"#dcdcdc",
+null,
+null,
+null
+],
+"fijacion-externa-ao/02.webp": [
+null,
+"#837f7d",
+null,
+"#cfcfd0"
+],
+"fijacion-externa-ao/03.webp": [
+null,
+"#d4d4d4",
+null,
+null
+],
+"fijacion-externa-ao/04.webp": [
+"#dcdcdd",
+"#dbdbdb",
+"#9c9a9a",
+"#ebebeb"
+],
+"fijacion-externa-ao/tipo-01.webp": [
+"#ececf0",
+"#eeedf1",
+"#e8e7ec",
+"#e7e6ea"
+],
+"fijacion-externa-ao/tipo-02.webp": [
+"#eeedf2",
+"#ebeaef",
+"#e7e6eb",
+"#e9e8ed"
+],
+"fijacion-externa-ao/tipo-03.webp": [
+"#e8e7ec",
+"#e7e6eb",
+"#e4e3e8",
+"#e2e1e6"
+],
+"fijacion-externa-ao/tipo-04.webp": [
+"#e3e2e7",
+"#e0dfe4",
+"#d9d8dd",
+"#d4d3d7"
+],
+"fijacion-externa-ao/tipo-05.webp": [
+"#eeedf2",
+"#eae9ee",
+"#eae9ee",
+"#e3e2e7"
+],
+"fijacion-externa-ao/tipo-06.webp": [
+"#e2e1e6",
+"#dad9de",
+"#d9d8dd",
+"#d9d8dd"
+],
+"fijacion-externa-ao/tipo-07.webp": [
+"#d6d4db",
+"#d3d2d9",
+"#d2d0d8",
+"#d0cfd6"
+],
+"hemiartroplastia-cadera-thompson-lazcano/01.webp": [
+"#d9d9d9",
+null,
+"#d6d6d6",
+null
+],
+"hemiartroplastia-cadera-thompson-lazcano/02.webp": [
+"#e9e9e9",
+null,
+"#f5f5f5",
+"#eeeeee"
+],
+"hemiartroplastia-cadera-thompson-lazcano/03.webp": [
+"#cfcfcf",
+"#c5c4c5",
+"#c4c4c4",
+"#c9c9c9"
+],
+"lcp-dcp-grandes-fragmentos-titanio/02.webp": [
+null,
+"#cac8cd",
+null,
+null
+],
+"lcp-dcp-grandes-fragmentos-titanio/03.webp": [
+null,
+null,
+"#747172",
+null
+],
+"lcp-dcp-grandes-fragmentos-titanio/04.webp": [
+null,
+null,
+"#bab9bd",
+null
+],
+"lcp-dcp-grandes-fragmentos-titanio/05.webp": [
+null,
+null,
+null,
+null
+],
+"lcp-dcp-grandes-fragmentos-titanio/06.webp": [
+null,
+null,
+"#d8d8dc",
+"#d3d2d5"
+],
+"lcp-dcp-grandes-fragmentos-titanio/07.webp": [
+null,
+"#e3e1e6",
+null,
+null
+],
+"lcp-dcp-grandes-fragmentos/02.webp": [
+null,
+null,
+"#cfcfcf",
+null
+],
+"lcp-dcp-pequenos-fragmentos-acero/01.webp": [
+null,
+null,
+null,
+"#d1d1d3"
+],
+"lcp-dcp-pequenos-fragmentos-acero/02.webp": [
+null,
+null,
+"#d7d6d6",
+"#d4d4d4"
+],
+"lcp-dcp-pequenos-fragmentos-acero/03.webp": [
+"#d5d4d4",
+null,
+"#e2e2e2",
+"#cececf"
+],
+"lcp-dcp-pequenos-fragmentos-titanio/02.webp": [
+null,
+null,
+null,
+"#d6d0d7"
+],
+"lcp-dcp-pequenos-fragmentos-titanio/03.webp": [
+null,
+null,
+null,
+"#dfdbdf"
+],
+"micro-osteosintesis-titanio/01.webp": [
+"#dddce1",
+"#e1e0e5",
+"#d4d5d9",
+"#cfcfd4"
+],
+"micro-osteosintesis-titanio/02.webp": [
+"#d2cfcb",
+"#dcdbe0",
+"#d0d1d8",
+null
+],
+"micro-osteosintesis-titanio/03.webp": [
+"#d3d2d7",
+"#cccdd1",
+"#cdcdd2",
+"#d3d3d4"
+],
+"micro-osteosintesis-titanio/04.webp": [
+null,
+"#dfdee3",
+null,
+null
+],
+"micro-osteosintesis-titanio/05.webp": [
+"#dcdadb",
+"#d3d2d9",
+null,
+"#c2c2cb"
+],
+"micro-osteosintesis-titanio/06.webp": [
+null,
+"#dedde4",
+"#e9e9e6",
+null
+],
+"pfna-femur-titanio/01.webp": [
+"#d9d9d9",
+"#cccccc",
+"#d4d2d2",
+null
+],
+"pfna-femur-titanio/02.webp": [
+null,
+null,
+null,
+null
+],
+"pfna-femur-titanio/03.webp": [
+null,
+null,
+null,
+null
+],
+"pfna-femur-titanio/04.webp": [
+null,
+null,
+null,
+null
+],
+"placas-lcp-titanio/01.webp": [
+"#ffffff",
+"#ffffff",
+"#ffffff",
+"#ffffff"
+],
+"placas-lcp-titanio/02.webp": [
+"#e2e1e6",
+"#dfdee4",
+"#e0dfe4",
+"#e0dce4"
+],
+"placas-lcp-titanio/tipo-01.webp": [
+"#ede9f1",
+"#eeeaf2",
+"#e9e6ee",
+"#e8e3eb"
+],
+"placas-lcp-titanio/tipo-02.webp": [
+"#e5e3eb",
+"#eae7ef",
+"#e3e2ea",
+"#ddd9e3"
+],
+"placas-lcp-titanio/tipo-03.webp": [
+"#dcdae2",
+"#e0dce4",
+"#dcdae1",
+"#dad7e1"
+],
+"placas-lcp-titanio/tipo-04.webp": [
+"#e7e6eb",
+"#e6e5e9",
+"#e1e0e5",
+"#e3e2e6"
+],
+"placas-lcp-titanio/tipo-05.webp": [
+"#dddbe2",
+"#dedbe3",
+"#dbdae1",
+"#dbd8e0"
+],
+"placas-lcp-titanio/tipo-06.webp": [
+"#d6d5de",
+"#e0dde4",
+"#d1d0da",
+null
+],
+"placas-lcp-titanio/tipo-07.webp": [
+"#e8e7ec",
+"#e2e0e6",
+"#e2e0e7",
+"#e7e6eb"
+],
+"placas-lcp-titanio/tipo-08.webp": [
+"#e0dfe4",
+"#e0dfe5",
+"#e2e1e6",
+"#e2dfe6"
+],
+"placas-lcp-titanio/tipo-09.webp": [
+"#dedde3",
+"#e1e0e5",
+"#dcdae1",
+"#e0dfe4"
+],
+"placas-lcp-titanio/tipo-10.webp": [
+"#dedce5",
+"#dedce5",
+"#dbd9e4",
+"#dbd9e4"
+],
+"placas-lcp-titanio/tipo-11.webp": [
+"#dbd9e1",
+"#d2ced7",
+"#d7d5dd",
+"#e0dce6"
+],
+"placas-lcp-titanio/tipo-12.webp": [
+"#e6e5e9",
+"#e7e6eb",
+"#e5e5e9",
+"#e5e3e8"
+],
+"placas-lcp-titanio/tipo-13.webp": [
+"#e1dfe6",
+"#e1dee6",
+"#dbd8e0",
+"#dbd8e0"
+],
+"placas-lcp-titanio/tipo-14.webp": [
+"#e6e5ea",
+"#eceaef",
+"#e8e7ec",
+"#e6e3e8"
+],
+"placas-lcp-titanio/tipo-15.webp": [
+"#e6e5ea",
+"#e8e6eb",
+"#e7e6eb",
+"#e2e1e6"
+],
+"placas-lcp-titanio/tipo-16.webp": [
+"#dbd8e0",
+"#dbd8e0",
+"#dcdbe2",
+"#dad8df"
+],
+"placas-lcp-titanio/tipo-17.webp": [
+"#e3e2e7",
+"#e5e2e8",
+"#e3e2e7",
+"#e5e2e7"
+],
+"placas-lcp-titanio/tipo-18.webp": [
+"#e2dfe6",
+"#e2dfe6",
+"#e1dfe5",
+"#e1dee6"
+],
+"placas-lcp-titanio/tipo-19.webp": [
+"#e0dfe4",
+"#dedce3",
+"#dedde4",
+"#dedde4"
+],
+"placas-lcp-titanio/tipo-20.webp": [
+"#d8d4de",
+"#e1dee5",
+"#dfdbe4",
+"#d3cfda"
+],
+"placas-lcp-titanio/tipo-21.webp": [
+"#e3e0e8",
+"#e3e0e7",
+"#e3e0e7",
+"#e6e3e8"
+],
+"placas-lcp-titanio/tipo-22.webp": [
+"#e7e6eb",
+"#e9e7ed",
+"#e3e2e7",
+"#e3e2e7"
+],
+"tornillos-canulados-6-5-acero/01.webp": [
+null,
+"#cfcfd0",
+"#d5d5d5",
+null
+],
+"tornillos-canulados-6-5-acero/02.webp": [
+null,
+null,
+null,
+"#bdbdbe"
+]
+}

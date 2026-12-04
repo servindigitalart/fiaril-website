@@ -1,0 +1,18 @@
+---
+// Discreet breadcrumbs: Inicio / Catálogo / … The last item is the current page.
+interface Props { items: { href?: string; label: string }[] }
+const { items } = Astro.props;
+---
+<nav class="crumbs t-meta" aria-label="Ruta">
+  <ol>
+    {items.map((it) => <li>{it.href ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.1em 0.6em; list-style: none; margin: 0; padding: 0; }
+  .crumbs li + li::before { content: '/'; margin-right: 0.6em; color: var(--color-text-muted); }
+  .crumbs a { color: var(--color-text-muted); text-decoration: none; display: inline-flex; min-height: 24px; align-items: center; transition: color var(--dur-hover) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .crumbs a:hover { color: var(--color-text); text-decoration: underline; } }
+  .crumbs [aria-current] { color: var(--color-text); }
+</style>

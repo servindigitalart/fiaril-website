@@ -52,13 +52,13 @@ No es una clínica, un hospital, una tienda de instrumental ni una farmacéutica
 - Mercado: México. Dominio definitivo `fiarilorthopedics.com.mx` [C]. Ciudad, sede y cobertura geográfica: [P].
 - Idioma principal: español. Arquitectura preparada para añadir inglés [C].
 - Regulación: la publicidad de dispositivos médicos en México (COFEPRIS) puede exigir avisos o restringir contenido a profesionales de la salud. Hay que decidirlo con asesoría legal antes de publicar fichas de producto [P].
-- Datos personales de los formularios: aviso de privacidad conforme a la LFPDPPP [C como requisito]. Responsable y domicilio: [P].
+- Datos personales de los formularios: aviso de privacidad integral publicado en `/privacidad/` conforme a la LFPDPPP de 2025 [C como requisito]. Responsable: GLOBAL TRAUMA SOLUTIONS, S. de R.L. de C.V., con domicilio en Monterrosso 285, int. 104, col. Las Delicias, C.P. 38080, Celaya, Gto. [C; el domicilio está pendiente de contrastar con la constancia fiscal]. Contacto de privacidad: ecolunga@fiarilorthopedics.com.mx [C]. Plazos de conservación: [P] (`docs/18-legal.md`).
 
 ## Capabilities and Constraints
 
 - Arquitectura del sitio [C]: Inicio · Especialidades · Acompañamiento técnico · Nosotros · Contacto · Privacidad. *Recursos* permanece oculto hasta que haya documentos reales. El *Lab* (`/lab/`) se conserva con `noindex` y se enlaza desde el footer.
-- Contacto por formulario (Netlify Forms) [C]. Teléfono, correo, WhatsApp y dirección: [P].
-- El catálogo crece desde Astro Content Collections [C]. Productos, familias y fabricantes reales: [P]. Una familia sin productos nunca se muestra vacía.
+- Contacto por formulario: Resend + Netlify Functions (D-072) [C], con destinatarios por formulario confirmados (`docs/17-correo-resend.md`). Página `/contacto/` [C]. Remitente (`MAIL_FROM`) y verificación del dominio: [P]. Teléfono, WhatsApp y correo público general: [P].
+- El catálogo crece desde Astro Content Collections [C]. Productos y familias: Catálogo FIARIL 2026, 21 sistemas en 6 familias [C] (D-057; correcciones en `docs/catalog-research.md`). Fabricantes: [P], no se publican. Una familia sin productos nunca se muestra vacía.
 - Sitio estático; sin e-commerce, cuentas de usuario ni precios [C].
 - `noindex` global hasta el lanzamiento (DECISIONS D-008).
 - Los datos corporativos que aparecían en un benchmark de terceros (razón social, ciudad, experiencia en licitaciones) **se descartan**: no se usan ni como hipótesis (DECISIONS D-016).

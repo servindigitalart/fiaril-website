@@ -1,0 +1,127 @@
+---
+// The six families as an instrument drawer (home + catalogue). Desktop: a compact index on the left;
+// pointing at or focusing a family swaps the large light box on the right to that family's real
+// photograph, with its systems listed under it. Touch / narrow: each row carries its own photograph.
+// Every row is a plain link; without JS the first family's panel shows and all links work.
+import Stage from './Stage.astro';
+import { familias } from '../../content/catalogo/familias';
+import { productos } from '../../content/catalogo/catalogo';
+
+interface Props { /** Prefix for the description ids (unique per page). */ id?: string }
+const { id = 'fx' } = Astro.props;
+const todos = await productos();
+const items = familias
+  .map((f) => {
+    const ps = todos.filter((p) => p.data.familia === f.slug);
+    const lead = ps.find((p) => p.data.destacado) ?? ps[0];
+    return { ...f, ps, lead };
+  })
+  .filter((f) => f.ps.length);
+const sistemas = (n: number) => `${n} ${n === 1 ? 'sistema' : 'sistemas'}`;
+---
+<div class="fx" data-fx>
+  <ol class="fx-list">
+    {items.map((f, i) => (
+      <li class="fx-item">
+        <a class="fx-row" href={`/catalogo/${f.slug}/`} data-fx-row={i} aria-describedby={`${id}-d-${i}`} data-on={i === 0 ? '' : undefined}>
+          <span class="fx-thumb" aria-hidden="true">
+            <Stage src={f.lead.data.imagenes[0].src} alt="" ratio="4 / 3" sizes="112px" widths={[240]} />
+          </span>
+          <span class="fx-name">{f.nombre}</span>
+          <span class="fx-count label">{sistemas(f.ps.length)}</span>
+          <span class="fx-intro" id={`${id}-d-${i}`}>{f.intro}</span>
+          <svg class="fx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <div class="fx-stage" aria-hidden="true">
+    {items.map((f, i) => (
+      <div class="fx-panel" data-fx-panel={i}>
+        <Stage src={f.lead.data.imagenes[0].src} alt="" ratio="3 / 2" sizes="(min-width: 64em) 52vw, 1px" widths={[700, 1000]} class="fx-photo" />
+        <div class="fx-caption">
+          <p class="fx-caption-intro">{f.intro}</p>
+          <ul class="fx-systems">{f.ps.slice(0, 5).map((p) => <li>{p.data.nombre}</li>)}{f.ps.length > 5 && <li>y {f.ps.length - 5} más</li>}</ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  // pointing or focusing a row previews its family; leaving the list keeps the last one (no flicker)
+  document.querySelectorAll<HTMLElement>('[data-fx]').forEach((fx) => {
+    const rows = [...fx.querySelectorAll<HTMLAnchorElement>('[data-fx-row]')];
+    const show = (i: number) => {
+      fx.dataset.active = String(i);
+      rows.forEach((r, k) => r.toggleAttribute('data-on', k === i)); // visual preview only, not a navigation state
+    };
+    rows.forEach((r, i) => {
+      r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      r.addEventListener('focus', () => show(i));
+    });
+    show(0);
+  });
+</script>
+
+<style>
+  .fx { display: grid; gap: var(--space-l); }
+  .fx-list { list-style: none; margin: 0; padding: 0; border-top: var(--border-width) solid var(--color-border); }
+  .fx-row {
+    position: relative; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; grid-template-areas: 'thumb name arrow' 'thumb count arrow' 'thumb intro arrow';
+    column-gap: var(--space-s); row-gap: 0.15em; align-items: center; padding-block: var(--space-s);
+    text-decoration: none; border-bottom: var(--border-width) solid var(--color-border);
+  }
+  /* the active row is marked by a hairline that draws across its full width, never a side bar */
+  .fx-row::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--border-width)); height: 2px;
+    background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-panel) var(--ease-out);
+  }
+  .fx-thumb { grid-area: thumb; align-self: start; }
+  .fx-thumb :global(.stage) { --stage-pad: 0px; }
+  .fx-name { grid-area: name; font-size: var(--step-1); font-weight: var(--weight-heading); line-height: 1.2; letter-spacing: -0.01em; }
+  .fx-count { grid-area: count; color: var(--color-accent); }
+  .fx-intro { grid-area: intro; font-size: var(--type-meta); color: var(--color-text-muted); line-height: 1.45; }
+  .fx-arrow { grid-area: arrow; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  .fx-row:focus-visible { outline-offset: -2px; }
+  .fx-row:active { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+  .fx-stage { display: none; }
+
+  @media (min-width: 64em) {
+    .fx { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); align-items: start; }
+    .fx-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name count arrow'; column-gap: var(--space-m); padding-block: clamp(0.75rem, 0.5rem + 0.6vw, 1.1rem); } /* six rows + the section head fit a 1440×900 screen */
+    .fx-thumb, .fx-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .fx-name { font-size: var(--step-2); font-weight: var(--weight-body); letter-spacing: -0.02em; transition: color var(--dur-hover) var(--ease-out), transform var(--dur-panel) var(--ease-out); }
+    .fx-row:not([data-on]) .fx-name { color: var(--color-text-muted); }
+    .fx-row[data-on]::after { transform: scaleX(1); }
+    .fx-row[data-on] .fx-name { transform: translateX(0.35rem); }
+    .fx-row[data-on] .fx-arrow { transform: translateX(4px); color: var(--color-accent); }
+
+    /* minmax(0): the photographs never widen the column past the grid */
+    .fx-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; position: sticky; top: calc(var(--header-h) + var(--space-m)); }
+    .fx-panel { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-s); opacity: 0; visibility: hidden; transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms; }
+    .fx-panel :global(.fx-photo) { transform: scale(1.025); transition: transform 900ms var(--ease-out); }
+    .fx-caption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); }
+    .fx-caption-intro { margin: 0; color: var(--color-text); }
+    .fx-systems { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 0.2em; font-size: var(--type-meta); color: var(--color-text-muted); }
+    .fx-systems li { padding-bottom: 0.2em; border-bottom: var(--border-width) solid var(--color-border); }
+    /* the script sets data-active; before it runs, the first family shows */
+    .fx:not([data-active]) [data-fx-panel='0'],
+    .fx[data-active='0'] [data-fx-panel='0'], .fx[data-active='1'] [data-fx-panel='1'], .fx[data-active='2'] [data-fx-panel='2'],
+    .fx[data-active='3'] [data-fx-panel='3'], .fx[data-active='4'] [data-fx-panel='4'], .fx[data-active='5'] [data-fx-panel='5'] {
+      opacity: 1; visibility: visible; transition: opacity 420ms var(--ease-out), visibility 0s;
+    }
+    .fx:not([data-active]) [data-fx-panel='0'] :global(.fx-photo),
+    .fx[data-active='0'] [data-fx-panel='0'] :global(.fx-photo), .fx[data-active='1'] [data-fx-panel='1'] :global(.fx-photo), .fx[data-active='2'] [data-fx-panel='2'] :global(.fx-photo),
+    .fx[data-active='3'] [data-fx-panel='3'] :global(.fx-photo), .fx[data-active='4'] [data-fx-panel='4'] :global(.fx-photo), .fx[data-active='5'] [data-fx-panel='5'] :global(.fx-photo) { transform: none; }
+  }
+  @media (min-width: 64em) and (prefers-reduced-motion: reduce) {
+    .fx-panel, .fx-panel :global(.fx-photo), .fx-name { transition: none; }
+  }
+  @media (hover: hover) and (pointer: fine) and (max-width: 63.99em) {
+    .fx-row:hover .fx-arrow { transform: translateX(4px); color: var(--color-accent); }
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 64em) {
+    .fx-row:hover .fx-name { color: var(--color-text); }
+  }
+</style>

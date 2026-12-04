@@ -1,0 +1,74 @@
+---
+// /privacidad/derechos/ (D-073): the ARCO request form. It goes to the privacy contact only. It never asks for
+// identity documents: FIARIL agrees a safe way to verify identity by e-mail after receiving the request.
+import Base from '../../layouts/Base.astro';
+import Formulario from '../../components/forms/Formulario.astro';
+import Paso from '../../components/forms/Paso.astro';
+import Campo from '../../components/forms/Campo.astro';
+import { EMPRESA } from '../../content/legal';
+
+const pasos = [
+  ['Recepción', 'Le confirmamos la solicitud con un folio.'],
+  ['Identidad', 'Le escribimos para acordar cómo acreditar su identidad o la de su representante.'],
+  ['Respuesta', 'En un máximo de 20 días hábiles desde la recepción.'],
+  ['Efecto', 'Si procede, dentro de los 15 días hábiles siguientes a la respuesta.'],
+];
+---
+<Base flush title="Ejercer sus derechos ARCO · FIARIL Orthopedics" description="Solicite el acceso, la rectificación, la cancelación u oposición al tratamiento de sus datos personales en FIARIL Orthopedics.">
+  <section class="arco surface-mineral" data-surface="mineral" aria-labelledby="arco-title">
+    <div class="wrap arco-grid">
+      <div class="intro">
+        <nav class="crumbs t-meta" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/privacidad/">Aviso de privacidad</a><span aria-hidden="true">/</span><span aria-current="page">Derechos ARCO</span></nav>
+        <h1 id="arco-title" class="t-title">Sus datos, sus derechos.</h1>
+        <p class="t-lead">Solicite el acceso, la rectificación, la cancelación u oposición al tratamiento de sus datos personales, la revocación de su consentimiento o la limitación de su uso.</p>
+        <ol class="flow">
+          {pasos.map(([t, b], i) => <li><span class="flow-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="flow-t">{t}</span><span class="flow-b">{b}</span></li>)}
+        </ol>
+        <p class="t-meta alt">También puede escribir a <a href={`mailto:${EMPRESA.privacidad}`}>{EMPRESA.privacidad}</a>. Detalles en el <a href="/privacidad/#procedimiento">aviso de privacidad</a>.</p>
+      </div>
+      <div class="panel">
+        <Formulario tipo="privacidad" cta="Enviar solicitud"
+          note="Su solicitud llega por correo a la persona responsable de privacidad de FIARIL. No adjunte identificaciones: le escribiremos para acreditar su identidad de forma segura."
+          okTitle="Solicitud recibida." okBody="FIARIL recibió su solicitud. Le escribiremos para acreditar su identidad y le responderemos en un máximo de 20 días hábiles. Conserve el folio."
+          okAgain="Enviar otra solicitud" next={{ href: '/privacidad/', label: 'Leer el aviso de privacidad' }}>
+          <Paso n={1} title="Su solicitud">
+            <Campo tipo="privacidad" name="derecho" wide />
+            <Campo tipo="privacidad" name="mensaje" wide rows={5} placeholder="Qué datos, en qué formulario o comunicación, y qué desea que hagamos con ellos…" help="Describa con claridad los datos a los que se refiere y, si quiere rectificarlos, el dato correcto." msg="Describa su solicitud." />
+          </Paso>
+          <Paso n={2} title="Sus datos" hint="Para responderle y localizar sus datos.">
+            <Campo tipo="privacidad" name="nombre" autocomplete="name" />
+            <Campo tipo="privacidad" name="email" autocomplete="email" placeholder="nombre@correo.com" help="Le responderemos a esta dirección." />
+            <Campo tipo="privacidad" name="relacion" wide />
+            <Campo tipo="privacidad" name="representante" help="Si presenta la solicitud en nombre de otra persona, le pediremos acreditar la representación.">Presento la solicitud en representación del titular de los datos.</Campo>
+          </Paso>
+          <Campo slot="close" tipo="privacidad" name="privacidad" />
+        </Formulario>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initForms } from '../../scripts/forms';
+  initForms();
+</script>
+
+<style>
+  .arco { padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl); }
+  .arco-grid { display: grid; gap: var(--space-l); }
+  @media (min-width: 64em) { .arco-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); align-items: start; } }
+  .intro { display: grid; gap: var(--space-m); align-content: start; }
+  @media (min-width: 64em) { .intro { position: sticky; top: calc(var(--header-h) + var(--space-l)); } }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 0.6em; }
+  .crumbs a { color: var(--color-text-muted); }
+  .crumbs [aria-current] { color: var(--color-text); }
+  .intro .t-title { max-width: 12ch; }
+  /* the real sequence of an ARCO request: numbered on a drawing rule */
+  .flow { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: grid; border-top: var(--border-width) solid var(--color-border-control); }
+  .flow li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-xs); padding-block: var(--space-s); border-bottom: var(--border-width) solid var(--color-border-control); }
+  .flow-n { grid-row: span 2; font-size: var(--step-1); font-weight: var(--weight-display); color: var(--color-accent); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .flow-t { font-weight: var(--weight-heading); }
+  .flow-b { font-size: var(--type-meta); color: var(--color-text-muted); }
+  .alt a { color: var(--color-text); }
+  .panel { background: var(--color-surface-raised); border: var(--border-width) solid var(--color-border); border-radius: 6px; padding: clamp(1.25rem, 0.8rem + 2.4vw, 2.75rem); }
+</style>

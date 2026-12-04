@@ -1,17 +1,44 @@
 ---
-// Footer V2.1 (D-052): a short institutional close. Graphite surface, one message, one CTA, minimal links.
-// No invented contact data. Identity = approved isotype on a mineral disc (no negative logo, D-018).
+// Footer (D-066): the close of every page. Navy surface entered through a halftone band laid over the end of
+// the previous section. One statement and one instrument: the quote CTA inside three orbital trajectories.
+// - Registration: two contours sit off the button like misregistered print plates; they close in as the
+//   pointer approaches and lock into one ring on hover or focus ("in register").
+// - Orbits: one node per trajectory. Resting spread; with a fine pointer they align on the ray towards the
+//   cursor; on hover/focus they converge on the arrow. They draw in once when the footer enters.
+// Reduced motion: everything rests in its final state, no tracking. No invented contact data. Identity =
+// approved isotype on a mineral disc (no negative logo, D-018).
 import { Image } from 'astro:assets';
 import isotype from '../assets/isotype.png';
 const year = new Date().getFullYear();
-const onQuote = Astro.url.pathname.startsWith('/cotizacion');
+// pages that close with their own quote CTA (quote page, catalogue) skip the whole close: one ending, not two
+const onQuote = /^\/(cotizacion|catalogo)/.test(Astro.url.pathname);
+// trajectories in the figure's own units (viewBox 600 × 300): rx, ry, tilt in degrees. The script reads them back.
+const ORBITS: [number, number, number][] = [[288, 92, -9], [246, 120, 14], [206, 138, -27]];
 ---
-<footer class="site-footer surface-graphite" data-surface="graphite">
+<footer class="site-footer surface-navy" data-surface="navy">
+  <div class="band-into foot-band" style="--band: var(--orbital-navy)" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="close">
-      <h2 class="t-title">La precisión empieza con una conversación.</h2>
-      {!onQuote && <a class="btn close-cta" href="/cotizacion/">Solicitar cotización</a>}
+    {!onQuote && (
+    <div class="close has-cta">
+      <h2 class="t-title close-title">La precisión empieza con una conversación.</h2>
+        <div class="instrument" data-instrument data-orbits={JSON.stringify(ORBITS)}>
+          <svg class="orbits" viewBox="-300 -150 600 300" aria-hidden="true">
+            {ORBITS.map(([rx, ry, deg]) => <ellipse class="orbit" rx={rx} ry={ry} transform={`rotate(${deg})`} pathLength="1" />)}
+            <line class="ray" data-ray x1="0" y1="0" x2="0" y2="0" />
+            {ORBITS.map((_, k) => <circle class:list={['node', { 'node--lead': k === 0 }]} data-node r={k === 0 ? 6 : 4} />)}
+          </svg>
+          <div class="cta-wrap">
+            <span class="reg reg--a" aria-hidden="true"></span>
+            <span class="reg reg--b" aria-hidden="true"></span>
+            <a class="cta" href="/cotizacion/">
+              <span class="cta-ink" aria-hidden="true"></span>
+              <span class="cta-label">Solicitar cotización</span>
+              <span class="cta-disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" /></svg></span>
+            </a>
+          </div>
+        </div>
     </div>
+    )}
     <div class="ruler" aria-hidden="true"></div>
     <div class="meta">
       <a class="identity" href="/" aria-label="FIARIL Orthopedics, inicio" translate="no">
@@ -20,36 +47,152 @@ const onQuote = Astro.url.pathname.startsWith('/cotizacion');
       </a>
       <nav aria-label="Pie de página">
         <ul>
+          <li><a href="/catalogo/">Catálogo 2026</a></li>
           <li><a href="/#especialidades">Especialidades</a></li>
           <li><a href="/#tecnologia">Tecnología</a></li>
           <li><a href="/#acompanamiento">Acompañamiento</a></li>
           <li><a href="/bolsa-de-trabajo/">Bolsa de trabajo</a></li>
-          <li><a href="/privacidad/">Aviso de privacidad</a></li>
-          <li><a href="/lab/">Creative Lab</a></li>
+          <li><a href="/contacto/">Contacto</a></li>
         </ul>
       </nav>
-      <p class="t-meta copy">© {year} FIARIL Orthopedics</p>
+      <p class="legal"><a href="/privacidad/">Aviso de privacidad</a><a href="/terminos/">Términos y condiciones</a><span class="t-meta">© {year} FIARIL Orthopedics</span></p>
     </div>
   </div>
 </footer>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-instrument]').forEach((zone) => {
+    const O = JSON.parse(zone.dataset.orbits!) as [number, number, number][];
+    const svg = zone.querySelector('svg')!, ray = svg.querySelector<SVGLineElement>('[data-ray]')!;
+    const nodes = [...svg.querySelectorAll<SVGCircleElement>('[data-node]')];
+    const cta = zone.querySelector<HTMLAnchorElement>('.cta')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const TAU = Math.PI * 2, REST = [3.75, 5.35, 2.05];
+    const rad = (k: number) => (O[k][2] * Math.PI) / 180;
+    // point of orbit k at parameter p, and the parameter whose point lies on the ray at angle a
+    const at = (k: number, p: number) => { const [rx, ry] = O[k], t = rad(k), x = rx * Math.cos(p), y = ry * Math.sin(p); return [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t)]; };
+    const onRay = (a: number) => O.map(([rx, ry], k) => Math.atan2(Math.sin(a - rad(k)) / ry, Math.cos(a - rad(k)) / rx));
+    const wrap = (d: number) => ((((d + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+
+    let cur = still ? [...REST] : REST.map((r, k) => r - 2.2 - k * 0.6), goal = [...REST], raf = 0, hot = false;
+    const draw = () => nodes.forEach((n, k) => { const [x, y] = at(k, cur[k]); n.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); });
+    const tick = () => {
+      let moving = false;
+      cur = cur.map((c, k) => { const d = wrap(goal[k] - c); if (Math.abs(d) > 0.002) moving = true; return c + d * 0.12; });
+      draw();
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const aim = (g: number[]) => { goal = g; if (still) { cur = [...g]; draw(); } else if (!raf) raf = requestAnimationFrame(tick); };
+    draw();
+
+    // draw in once, when the close enters the screen
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { zone.classList.add('is-in'); aim(REST); io.disconnect(); } }, { rootMargin: '0px 0px -15% 0px' }).observe(zone);
+
+    // hover / focus: the nodes converge on the arrow (angle 0) and the plates lock in register
+    const lock = (on: boolean) => { hot = on; zone.classList.toggle('is-hot', on); aim(on ? onRay(0) : REST); };
+    cta.addEventListener('focus', () => lock(true));
+    cta.addEventListener('blur', () => lock(false));
+    if (still || !fine) return;
+    cta.addEventListener('pointerenter', () => lock(true));
+    cta.addEventListener('pointerleave', () => lock(false));
+
+    // pointer anywhere in the close: the nodes align on the ray towards it; the plates close in with distance
+    const area = zone.closest<HTMLElement>('.close')!;
+    let px = 0, py = 0, queued = 0;
+    const follow = () => {
+      queued = 0;
+      const r = svg.getBoundingClientRect(), s = 600 / r.width;
+      const x = (px - r.left - r.width / 2) * s, y = (py - r.top - r.height / 2) * s, a = Math.atan2(y, x);
+      zone.style.setProperty('--d', Math.min(1, Math.hypot(x, y) / 420).toFixed(3));
+      if (hot) return;
+      ray.setAttribute('x2', (Math.cos(a) * 320).toFixed(1)); ray.setAttribute('y2', (Math.sin(a) * 320).toFixed(1));
+      zone.classList.add('is-aiming');
+      aim(onRay(a));
+    };
+    area.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!queued) queued = requestAnimationFrame(follow); });
+    area.addEventListener('pointerleave', () => { zone.classList.remove('is-aiming'); zone.style.removeProperty('--d'); if (!hot) aim(REST); });
+  });
+</script>
+
 <style>
-  .site-footer { padding-block: var(--space-xl) var(--space-l); }
-  .close { display: grid; gap: var(--space-l); align-items: end; padding-bottom: var(--space-xl); }
-  .close .t-title { max-width: 16ch; }
-  @media (min-width: 48em) { .close { grid-template-columns: 1fr auto; } }
-  .close-cta { justify-self: start; --color-primary: var(--signal-red); --color-on-primary: var(--white); border-color: var(--signal-red); }
-  @media (hover: hover) and (pointer: fine) { .close-cta:hover { background: transparent; color: var(--mineral); border-color: var(--mineral); } }
+  .site-footer { position: relative; overflow-x: clip; padding-block: var(--space-xl) var(--space-l); }
+  /* entrance: a halftone screen of navy laid over the end of the previous section, closing into the footer */
+  .foot-band { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); margin: 0; pointer-events: none; }
+  /* a page that already fades into navy (dark → dark is a gradient, never a screen) */
+  :global(main:has(> .fade-between:last-child)) + .site-footer .foot-band { display: none; }
+
+  /* ---------- the close: statement + instrument ---------- */
+  .close { display: grid; gap: var(--space-l); padding-bottom: var(--space-xl); }
+  .close-title { max-width: 13ch; }
+  @media (min-width: 64em) {
+    .close.has-cta { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); align-items: center; }
+    .close-title { font-size: clamp(2.75rem, 1.6rem + 2.6vw, 4.5rem); }
+  }
+
+  .instrument { --d: 1; position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; isolation: isolate; }
+  @media (max-width: 47.99em) { .instrument { aspect-ratio: 5 / 3; } }
+  .orbits { position: absolute; z-index: -1; width: 100%; height: auto; overflow: visible; }
+  @media (max-width: 47.99em) { .orbits { width: 118%; } }
+  .orbit { fill: none; stroke: var(--color-border-control); stroke-width: 1; opacity: 0.55; stroke-dasharray: 1; transition: opacity var(--dur-panel) var(--ease-out); }
+  .ray { stroke: var(--color-accent); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
+  .node { fill: var(--mineral); }
+  .node--lead { fill: var(--color-accent); }
+  .instrument.is-aiming:not(.is-hot) .ray { opacity: 0.6; }
+  .instrument.is-hot .orbit { opacity: 0.85; }
+
+  /* the button: a mineral pill whose ink (accent) spreads from the arrow disc */
+  .cta {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-m);
+    min-height: 4.75rem; padding: 0.6rem 0.6rem 0.6rem clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    border-radius: var(--radius-pill); overflow: hidden; isolation: isolate;
+    background: var(--mineral); color: var(--orbital-navy); text-decoration: none; touch-action: manipulation;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+  .cta-label { font-size: var(--step-1); font-weight: var(--weight-ui); letter-spacing: -0.01em; line-height: 1.1; }
+  .cta-disc { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: 50%; background: var(--orbital-navy); color: var(--mineral); }
+  .cta-disc svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--dur-panel) var(--ease-out); }
+  .cta-ink { position: absolute; z-index: -1; right: 2.35rem; top: 50%; width: 220%; aspect-ratio: 1; border-radius: 50%; background: var(--color-accent); transform: translate(50%, -50%) scale(0); transition: transform 520ms var(--ease-out); }
+  .cta:active { transform: scale(var(--press-scale)); }
+  .cta:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+  /* registration plates: offset contours that close in with the pointer and lock on hover/focus */
+  .cta-wrap { position: relative; display: inline-grid; isolation: isolate; }
+  .reg { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: var(--radius-pill); border: var(--border-width) solid; transition: transform var(--dur-panel) var(--ease-out), opacity var(--dur-panel) var(--ease-out), border-color var(--dur-panel) var(--ease-out); }
+  .reg--a { border-color: var(--color-accent); transform: translate(calc(var(--d) * 9px), calc(var(--d) * 7px)); }
+  .reg--b { border-color: color-mix(in srgb, var(--mineral) 45%, transparent); transform: translate(calc(var(--d) * -7px), calc(var(--d) * -6px)); }
+  .instrument.is-hot .reg { transform: scale(1.08, 1.22); }
+  .instrument.is-hot .reg--b { opacity: 0; }
+  .instrument.is-hot .cta-ink { transform: translate(50%, -50%) scale(1); }
+  .instrument.is-hot .cta-disc svg { transform: translateX(3px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* the trajectories draw in once; the plates start further apart and settle */
+    .js .instrument:not(.is-in) .orbit { stroke-dashoffset: 1; }
+    .js .instrument .orbit { transition: stroke-dashoffset 1400ms var(--ease-in-out), opacity var(--dur-panel) var(--ease-out); }
+    .js .instrument .orbit:nth-of-type(2) { transition-delay: 120ms; }
+    .js .instrument .orbit:nth-of-type(3) { transition-delay: 240ms; }
+    .js .instrument:not(.is-in) .reg { --d: 2.4; opacity: 0; }
+    .js .instrument .reg { transition-duration: 900ms; }
+    .js .instrument.is-in .reg { transition-duration: var(--dur-panel); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-ink, .cta-disc svg, .reg, .orbit, .ray { transition: none; }
+  }
+
+  /* ---------- meta: identity, navigation, legal ---------- */
   .ruler { opacity: 0.35; margin-bottom: var(--space-l); }
   .meta { display: grid; gap: var(--space-m); align-items: center; }
-  @media (min-width: 64em) { .meta { grid-template-columns: auto 1fr auto; column-gap: var(--space-l); } }
+  @media (min-width: 64em) { .meta { grid-template-columns: auto 1fr; grid-template-areas: 'id legal' 'nav nav'; column-gap: var(--space-l); } .identity { grid-area: id; } nav { grid-area: nav; } .legal { grid-area: legal; justify-content: end; } }
+  @media (min-width: 90em) { .meta { grid-template-columns: auto 1fr auto; grid-template-areas: 'id nav legal'; } }
   .identity { display: inline-flex; align-items: center; gap: var(--space-s); text-decoration: none; border-radius: var(--radius-pill); }
   .chip { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--mineral); }
   .chip :global(img) { height: 30px; width: auto; }
   .signature { font-size: var(--type-meta); font-weight: var(--weight-heading); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-accent); }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-m); }
-  @media (min-width: 64em) { nav ul { justify-content: center; } }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-meta); font-weight: var(--weight-ui); color: var(--color-text-muted); text-decoration: none; transition: color var(--dur-hover) var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { nav a:hover { color: var(--color-text); } }
-  .copy { white-space: nowrap; }
+  @media (min-width: 90em) { nav ul { justify-content: center; } }
+  :is(nav, .legal) a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-meta); font-weight: var(--weight-ui); color: var(--color-text-muted); text-decoration: none; transition: color var(--dur-hover) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { :is(nav, .legal) a:hover { color: var(--color-text); } }
+  .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-m); margin: 0; }
+  .legal .t-meta { white-space: nowrap; }
 </style>

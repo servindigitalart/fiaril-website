@@ -1,0 +1,500 @@
+---
+// /catalogo/ — Catálogo digital 2026. Direction contract: .impeccable/surfaces/src-pages-catalogo-index-astro.md
+// Light (range) → graphite (families) → navy (materials + references) → light (featured + index) → navy (close).
+// Connectors carry the reader from the hero to the families and on to the materials.
+// Every fact comes from the 2026 catalogue, corrected per docs/catalog-research.md.
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/catalog/Stage.astro';
+import QuoteCTA from '../../components/catalog/QuoteCTA.astro';
+import FamilyExplorer from '../../components/catalog/FamilyExplorer.astro';
+import Connector from '../../components/Connector.astro';
+import { familias } from '../../content/catalogo/familias';
+import { productos, productoUrl, materialNombre, PDF } from '../../content/catalogo/catalogo';
+
+const todos = await productos();
+const porFamilia = familias.map((f) => ({ ...f, items: todos.filter((p) => p.data.familia === f.slug) }));
+const destacados = todos.filter((p) => p.data.destacado);
+const pfna = todos.find((p) => p.id === 'pfna-femur-titanio')!;
+const lcp = todos.find((p) => p.id === 'placas-lcp-titanio')!;
+const hemi = todos.find((p) => p.id === 'hemiartroplastia-cadera-thompson-lazcano')!;
+const materiales = [...new Set(todos.flatMap((p) => p.data.materiales))];
+const sistemas = (n: number) => `${n} ${n === 1 ? 'sistema' : 'sistemas'}`;
+const porMaterial = (m: string) => todos.filter((p) => (p.data.materiales as string[]).includes(m)).length;
+// what each metal is known for (docs/catalog-research.md); "lado" marks the side the property favours, if any
+const comparacion = [
+  { dato: 'Rigidez', ti: 'Módulo de elasticidad menor, más próximo al del hueso', st: 'Más rígido', lado: 'ti' },
+  { dato: 'Resonancia magnética', ti: 'Menos artefacto en la imagen', st: 'Mayor artefacto', lado: 'ti' },
+  { dato: 'Composición', ti: 'Sin níquel; alta resistencia a la corrosión', st: 'Contiene níquel', lado: 'ti' },
+  { dato: 'Moldeado', ti: 'Menos dúctil', st: 'Más dúctil: se contornea con facilidad', lado: 'st' },
+];
+// typographic references only: no ISO or COFEPRIS logos (their use policies exclude it; docs/catalog-research.md)
+const referencias = [
+  { codigo: 'ISO 13485', nombre: 'Sistemas de gestión de la calidad para dispositivos médicos', texto: 'Norma internacional de sistemas de gestión de la calidad para dispositivos médicos: define cómo se diseñan, fabrican y controlan, con trazabilidad en cada etapa.' },
+  { codigo: 'COFEPRIS', nombre: 'Comisión Federal para la Protección contra Riesgos Sanitarios', texto: 'Comisión Federal para la Protección contra Riesgos Sanitarios: la autoridad que regula los dispositivos médicos que se comercializan en México.' },
+];
+
+// what the search matches: name, family, acronyms, materials, measures, summary (accents ignored client-side)
+const buscable = (p: (typeof todos)[number]) => [
+  p.data.nombre, familias.find((f) => f.slug === p.data.familia)!.nombre, p.data.resumen,
+  ...p.data.terminos, ...p.data.materiales.map((m) => materialNombre[m]),
+  ...(p.data.especificaciones ?? []).map((e) => e.valor), ...(p.data.componentes ?? []),
+].join(' ');
+
+const description = 'Catálogo 2026 de FIARIL Orthopedics: 21 sistemas de osteosíntesis, clavos intramedulares, fijación externa, extracción y equipos quirúrgicos, con fotografías reales y fichas técnicas.';
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Catálogo FIARIL 2026', description,
+  mainEntity: { '@type': 'ItemList', numberOfItems: todos.length, itemListElement: todos.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.data.nombre, url: new URL(productoUrl(p), Astro.site).href })) },
+};
+---
+<Base flush title="Catálogo 2026 · FIARIL Orthopedics" {description} image={pfna.data.imagenes[0].src} imageAlt={pfna.data.imagenes[0].alt} {jsonLd}>
+  <!-- ============ Range ============ -->
+  <section class="hero surface-mineral" data-surface="mineral" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <nav class="t-meta hero-path" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Catálogo 2026</span></nav>
+        <h1 id="hero-title" class="t-display">Del microfragmento a la revisión de cadera.</h1>
+        <p class="t-lead">{todos.length} sistemas de osteosíntesis, fijación intramedular y externa, extracción y equipos quirúrgicos. Cada uno con sus fotografías reales y su ficha técnica.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#indice">Buscar un sistema</a>
+          <a class="btn btn--ghost" href={PDF.href} download>Descargar PDF · {PDF.mb}&nbsp;MB</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <Stage src={pfna.data.imagenes[0].src} alt={pfna.data.imagenes[0].alt} ratio="4 / 5" fit="cover" sizes="(min-width: 64em) 52vw, 100vw" eager class="hero-stage" />
+        <figcaption class="t-meta"><a href={productoUrl(pfna)}>{pfna.data.nombre}</a></figcaption>
+      </figure>
+      <Connector class="hero-next" href="#familias" label="Explorar las seis familias" detail={familias.map((f) => f.corto).join(' · ')} />
+    </div>
+  </section>
+
+  <!-- ============ Families ============ -->
+  <section id="familias" class="families surface-graphite section section--tight" data-surface="graphite" aria-labelledby="families-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="families-title" class="t-title">Seis familias</h2>
+        <p class="t-lead">Organizadas por la función del sistema en el quirófano: cortar, fijar, reconstruir, retirar.</p>
+      </div>
+      <FamilyExplorer id="cat-fx" />
+      <Connector class="section-next" href="#calidad" label="Calidad y materiales" detail="Titanio, acero inoxidable y las referencias del catálogo" />
+    </div>
+  </section>
+
+  <!-- ============ Quality, materials, references ============ -->
+  <section id="calidad" class="quality surface-navy section section--tight" data-surface="navy" aria-labelledby="quality-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="quality-title" class="t-title" data-reveal>Calidad, materiales y respaldo</h2>
+        <p class="t-lead" data-reveal style="--i: 1">Dos metales de grado médico sostienen el portafolio. Saber en qué se diferencian ayuda a elegir el sistema adecuado para cada paciente.</p>
+      </div>
+
+      <div class="metals">
+        <article class="metal metal--ti">
+          <div data-reveal="mask"><Stage src={lcp.data.variantes!.items[6].src} alt={lcp.data.variantes!.items[6].alt} sizes="(min-width: 64em) 34vw, 46vw" class="metal-stage" /></div>
+          <h3 class="metal-name">Titanio <span>de grado médico</span></h3>
+          <p>Resistente a la corrosión y con un módulo de elasticidad menor que el del acero. El catálogo especifica la aleación Ti‑6Al‑4V (titanio, aluminio y vanadio) para el sistema de placas LCP.</p>
+          <a class="metal-count" href="/catalogo/?material=titanio#indice">{sistemas(porMaterial('titanio'))} en titanio</a>
+        </article>
+        <article class="metal metal--st">
+          <div data-reveal="mask"><Stage src={hemi.data.imagenes[0].src} alt={hemi.data.imagenes[0].alt} sizes="(min-width: 64em) 34vw, 46vw" class="metal-stage" /></div>
+          <h3 class="metal-name">Acero inoxidable <span>de grado médico</span></h3>
+          <p>Resistente y dúctil: se deja moldear durante la cirugía. Lo emplean los LCP/DCP de pequeños fragmentos en acero, el DHS/DCS, los tornillos canulados y la hemiartroplastia.</p>
+          <a class="metal-count" href="/catalogo/?material=acero#indice">{sistemas(porMaterial('acero'))} en acero</a>
+        </article>
+      </div>
+
+      <table class="spine">
+        <caption class="sr-only">Diferencias documentadas entre el titanio y el acero inoxidable para implantes</caption>
+        <thead class="spine-head"><tr><th scope="col" class="sr-only">Propiedad</th><th scope="col">Titanio</th><th scope="col">Acero inoxidable</th></tr></thead>
+        <tbody>
+          {comparacion.map((c) => (
+            <tr data-reveal>
+              <th scope="row">{c.dato}</th>
+              <td class:list={['ti', { lean: c.lado === 'ti' }]}>{c.ti}</td>
+              <td class:list={['st', { lean: c.lado === 'st' }]}>{c.st}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="t-meta spine-note">Cuando placa y tornillos son del mismo material se evita combinar metales distintos en el mismo implante.</p>
+    </div>
+
+    <div class="refs-ticker" aria-hidden="true">
+      <div class="ticker-track">
+        {[0, 1, 2].map(() => referencias.map((r) => <span class="ticker-item"><b>{r.codigo}</b>{r.nombre}</span>))}
+      </div>
+    </div>
+
+    <div class="wrap refs">
+      <h3 class="sr-only">Referencias del catálogo</h3>
+      <dl class="refs-list">
+        {referencias.map((r, i) => <div data-reveal style={`--i: ${i}`}><dt>{r.codigo}</dt><dd>{r.texto}</dd></div>)}
+      </dl>
+      <p class="refs-note" data-reveal style="--i: 2">El catálogo 2026 cita ambas referencias en la ficha del sistema de placas LCP en titanio. Al cotizar, solicite a FIARIL la documentación regulatoria y de trazabilidad de cada producto: registro sanitario, lote y certificados aplicables.</p>
+    </div>
+  </section>
+  <div class="band-out surface-mineral" style="--band: var(--orbital-navy)" aria-hidden="true"></div>
+
+  <!-- ============ Featured ============ -->
+  <section class="featured surface-mineral section section--tight" data-surface="mineral" aria-labelledby="featured-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="featured-title" class="t-title" data-reveal>Sistemas destacados</h2>
+        <p class="t-lead" data-reveal style="--i: 1">Cuatro sistemas que muestran el alcance del portafolio, del implante de titanio al montaje externo.</p>
+      </div>
+      <ul class="feature-grid">
+        {destacados.map((p, i) => (
+          <li class:list={['feature', { 'feature--lead': i === 0 }]} data-reveal style={`--i: ${i % 2}`}>
+            <a href={productoUrl(p)} class="feature-link">
+              <Stage src={p.data.imagenes[0].src} alt={p.data.imagenes[0].alt} ratio={i === 0 ? '4 / 3' : '3 / 2'} sizes={i === 0 ? '(min-width: 64em) 56vw, 92vw' : '(min-width: 64em) 30vw, 92vw'} />
+              <span class="feature-name">{p.data.nombre}</span>
+              <span class="feature-summary">{p.data.resumen}</span>
+              <span class="feature-family t-meta">{familias.find((f) => f.slug === p.data.familia)!.nombre}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Index + search ============ -->
+  <section id="indice" class="index surface-mist section section--tight" data-surface="mist" aria-labelledby="index-title">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="index-title" class="t-title">Todos los sistemas</h2>
+        <p class="t-lead">Busque por nombre, sigla, material o medida: LCP, PFNA, titanio, 6.5 mm.</p>
+      </div>
+
+      <div class="finder" data-finder hidden>
+        <div class="field search-field">
+          <label for="q">Buscar en el catálogo</label>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+            <input id="q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Ej. PFNA, placa volar, 3.5 mm" aria-describedby="finder-status" />
+          </div>
+        </div>
+        <div class="filters">
+          <div class="filter-group">
+            <p class="t-meta filter-label" id="f-familia">Familia</p>
+            <div class="chips" role="group" aria-labelledby="f-familia">
+              <button type="button" class="chip" aria-pressed="true" data-familia="">Todas</button>
+              {familias.map((f) => <button type="button" class="chip" aria-pressed="false" data-familia={f.slug}>{f.corto}</button>)}
+            </div>
+          </div>
+          <div class="filter-group">
+            <p class="t-meta filter-label" id="f-material">Material</p>
+            <div class="chips" role="group" aria-labelledby="f-material">
+              {materiales.map((m) => (
+                <button type="button" class="chip chip--material" aria-pressed="false" data-material={m} style={`--swatch: var(--swatch-${m}); --swatch-ink: var(--swatch-ink-${m})`}>
+                  <span class="swatch" aria-hidden="true"></span>{materialNombre[m]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p id="finder-status" class="t-meta finder-status" role="status" aria-live="polite">{sistemas(todos.length)}</p>
+      </div>
+
+      <div class="groups">
+        {porFamilia.map((f) => (
+          <section class="group" data-group={f.slug} aria-labelledby={`g-${f.slug}`}>
+            <h3 id={`g-${f.slug}`} class="group-title"><a href={`/catalogo/${f.slug}/`}>{f.nombre}</a></h3>
+            <ul class="rows">
+              {f.items.map((p) => (
+                <li class="row" data-search={buscable(p)} data-familia={p.data.familia} data-material={p.data.materiales.join(' ')}>
+                  <a href={productoUrl(p)}>
+                    <Stage src={p.data.imagenes[0].src} alt="" ratio="4 / 3" sizes="120px" widths={[240]} class="row-thumb" />
+                    <span class="row-text">
+                      <span class="row-name">{p.data.nombre}</span>
+                      <span class="row-summary">{p.data.resumen}</span>
+                    </span>
+                    <span class="row-material label">{p.data.materiales.map((m) => materialNombre[m]).join(' · ')}</span>
+                    <svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <div class="empty" data-empty hidden>
+          <p class="t-subtitle">Ningún sistema coincide con <span data-empty-query></span>.</p>
+          <p>Pruebe con una sigla (LCP, PFNA, DHS), un material o una medida. Si busca algo que no aparece en el catálogo, FIARIL puede orientarle.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn--ghost" data-reset>Ver todos los sistemas</button>
+            <a class="btn" href="/cotizacion/?interes=otra">Consultar a FIARIL</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <QuoteCTA
+    title="¿Prefiere tener el catálogo a mano?"
+    text={`Descargue el catálogo 2026 en PDF (${PDF.paginas} páginas, ${PDF.mb}\u00a0MB) o pida directamente la cotización del sistema que necesita.`}
+    quoteHref="/cotizacion/?interes=implantes"
+    whatsappText="Hola, me interesa recibir información del catálogo FIARIL 2026."
+    secondary={{ href: PDF.href, label: `Descargar catálogo PDF · ${PDF.mb}\u00a0MB`, download: true }}
+  />
+</Base>
+
+<script>
+  import { initReveals } from '../../scripts/reveal';
+  initReveals();
+
+  // ---------- Search: client-side, no dependency. Progressive: without JS the full index is visible. ----------
+  const finder = document.querySelector<HTMLElement>('[data-finder]')!;
+  const input = finder.querySelector<HTMLInputElement>('#q')!;
+  const status = finder.querySelector<HTMLElement>('#finder-status')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('.row')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.group')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const famChips = [...finder.querySelectorAll<HTMLButtonElement>('[data-familia]')];
+  const matChips = [...finder.querySelectorAll<HTMLButtonElement>('[data-material]')];
+  finder.hidden = false;
+
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/,/g, '.');
+  const index = rows.map((r) => fold(r.dataset.search ?? ''));
+  const total = rows.length;
+  let familia = '';
+  const materiales = new Set<string>();
+
+  function apply() {
+    const words = fold(input.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    rows.forEach((r, i) => {
+      const ok = words.every((w) => index[i].includes(w))
+        && (!familia || r.dataset.familia === familia)
+        && (!materiales.size || [...materiales].some((m) => r.dataset.material!.split(' ').includes(m)));
+      r.hidden = !ok; if (ok) shown++;
+    });
+    groups.forEach((g) => (g.hidden = !g.querySelector('.row:not([hidden])')));
+    empty.hidden = shown > 0;
+    empty.querySelector('[data-empty-query]')!.textContent = input.value.trim() ? `«${input.value.trim()}»` : 'estos filtros';
+    const filtered = words.length || familia || materiales.size;
+    status.textContent = !filtered ? `${total} sistemas` : shown === 1 ? '1 sistema encontrado' : `${shown} sistemas encontrados`;
+  }
+
+  // the material choice lives in the URL (?material=titanio or titanio,acero) so it can be shared and reloaded
+  function syncMaterial() {
+    const url = new URL(location.href);
+    if (materiales.size) url.searchParams.set('material', [...materiales].join(',')); else url.searchParams.delete('material');
+    history.replaceState(history.state, '', url);
+  }
+
+  input.addEventListener('input', apply);
+  famChips.forEach((b) => b.addEventListener('click', () => {
+    familia = b.dataset.familia!;
+    famChips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+    apply();
+  }));
+  matChips.forEach((b) => b.addEventListener('click', () => {
+    const m = b.dataset.material!, on = !materiales.has(m);
+    on ? materiales.add(m) : materiales.delete(m);
+    b.setAttribute('aria-pressed', String(on));
+    apply(); syncMaterial();
+  }));
+  document.querySelector('[data-reset]')!.addEventListener('click', () => {
+    input.value = ''; familia = ''; materiales.clear();
+    famChips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === 0)));
+    matChips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    apply(); syncMaterial(); input.focus();
+  });
+  // deep links: /catalogo/?q=pfna#indice · /catalogo/?material=titanio#indice
+  const params = new URLSearchParams(location.search);
+  const q = params.get('q');
+  if (q) input.value = q.slice(0, 80);
+  const pedidos = (params.get('material') ?? '').split(',');
+  matChips.filter((c) => pedidos.includes(c.dataset.material!)).forEach((c) => { materiales.add(c.dataset.material!); c.setAttribute('aria-pressed', 'true'); });
+  if (q || materiales.size) apply();
+</script>
+
+<style>
+  /* ---------- Range: compact, the families are announced inside it ---------- */
+  .hero { padding-top: var(--header-h); }
+  .hero-grid { display: grid; grid-template-areas: 'copy' 'figure' 'next'; gap: var(--space-l); padding-block: var(--space-l) var(--space-m); }
+  @media (min-width: 64em) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; grid-template-areas: 'copy figure' 'next figure';
+      column-gap: var(--gutter); row-gap: var(--space-m); min-height: min(calc(100svh - var(--header-h)), 52rem); padding-block: var(--space-m);
+    }
+  }
+  .hero-copy { grid-area: copy; display: grid; gap: var(--space-m); align-content: center; }
+  .hero-path { display: flex; gap: 0.6em; }
+  .hero-path a { color: var(--color-text-muted); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .hero-path a:hover { color: var(--color-text); text-decoration: underline; } }
+  .hero-path [aria-current] { color: var(--color-text); }
+  /* sized to the column: "microfragmento" must fit 5/12 at every width */
+  .hero-copy .t-display { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5rem); hyphens: manual; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); margin-top: var(--space-xs); }
+  .hero-figure { grid-area: figure; margin: 0; display: grid; gap: var(--space-xs); align-self: center; }
+  .hero-figure :global(.hero-stage) { max-height: min(76svh, 46rem); width: 100%; }
+  /* narrow screens: a landscape crop keeps the families within reach of the first screens */
+  @media (max-width: 63.99em) { .hero-figure :global(.hero-stage) { aspect-ratio: 4 / 3 !important; } }
+  @media (min-width: 64em) { .hero-figure { margin-right: calc(-1 * max(var(--gutter), (100vw - var(--max-width)) / 2)); } }
+  .hero-figure figcaption a { color: var(--color-text-muted); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .hero-figure figcaption a:hover { color: var(--color-text); text-decoration: underline; } }
+  .hero-grid :global(.hero-next) { grid-area: next; padding-top: var(--space-s); border-top: var(--border-width) solid var(--color-border); width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * { animation: rise var(--dur-reveal) var(--ease-out) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 60ms; } .hero-copy > :nth-child(3) { animation-delay: 140ms; } .hero-copy > :nth-child(4) { animation-delay: 220ms; }
+    .hero-grid :global(.hero-next) { animation: rise var(--dur-reveal) var(--ease-out) 420ms both; }
+    .hero-figure :global(.hero-stage) { animation: unmask 1100ms var(--ease-out) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes unmask { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+  }
+
+  /* ---------- Families ---------- */
+  .families :global(.section-next) { margin-top: var(--space-l); }
+
+  /* ---------- Quality: two metals, one spine ---------- */
+  .metals { display: grid; gap: var(--space-l) var(--gutter); margin-bottom: var(--space-l); }
+  @media (min-width: 40em) { .metals { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (min-width: 64em) { .metals { grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1fr); } .metal--st { grid-column: 3; } }
+  .metal { display: grid; gap: var(--space-xs); align-content: start; }
+  .metal :global(.metal-stage) { --stage-bg: var(--white); }
+  .metal-name { font-size: var(--type-subtitle); font-weight: var(--weight-body); letter-spacing: -0.025em; line-height: 1.08; margin: var(--space-s) 0 0; }
+  .metal-name span { display: block; margin-top: 0.35em; font-size: var(--type-meta); font-weight: var(--weight-heading); letter-spacing: 0.005em; color: var(--color-text-muted); }
+  .metal p { margin: 0; color: var(--color-text-muted); max-width: 46ch; }
+  .metal-count { justify-self: start; margin-top: var(--space-2xs); font-weight: var(--weight-heading); color: var(--color-accent); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+  @media (hover: hover) and (pointer: fine) { .metal-count:hover { text-decoration-thickness: 2px; } }
+
+  .spine { display: block; width: 100%; border-collapse: collapse; }
+  .spine tbody { display: grid; }
+  .spine tr {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'prop prop' 'ti st';
+    gap: var(--space-2xs) var(--space-l); padding-block: var(--space-s); border-top: var(--border-width) solid var(--color-border);
+  }
+  /* narrow screens: the metal cards scroll away, so the two columns keep their names in a sticky head */
+  .spine thead { display: block; position: sticky; top: var(--header-h); z-index: 2; background: var(--color-surface); }
+  .spine thead tr { grid-template-areas: 'ti st'; border-top: 0; padding-block: var(--space-xs); }
+  .spine thead tr::before { display: none; }
+  .spine thead th:not(.sr-only) { grid-area: auto; font-size: var(--type-meta); font-weight: var(--weight-heading); color: var(--color-text); text-align: left; }
+  .spine tr:last-child { border-bottom: var(--border-width) solid var(--color-border); }
+  /* the spine: one hairline between the two metals, continuous from row to row */
+  .spine tr::before { content: ''; position: absolute; left: 50%; bottom: 0; top: calc(var(--space-s) + 1.6em); width: var(--border-width); background: var(--color-border-control); }
+  .spine th { grid-area: prop; text-align: left; font-size: var(--type-meta); font-weight: var(--weight-heading); color: var(--color-accent); }
+  .spine td { color: var(--color-text-muted); font-size: var(--step-0); line-height: 1.45; }
+  .spine .ti { grid-area: ti; } .spine .st { grid-area: st; }
+  .spine td.lean { color: var(--color-text); font-weight: var(--weight-heading); }
+  @media (min-width: 64em) {
+    .spine tr { grid-template-columns: minmax(0, 1fr) 13rem minmax(0, 1fr); grid-template-areas: 'ti prop st'; align-items: center; column-gap: var(--gutter); padding-block: var(--space-m); }
+    .spine thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .spine tr::before { top: 0; }
+    .spine th { position: relative; z-index: 1; justify-self: center; text-align: center; padding: 0.35em 0.9em; background: var(--color-surface); border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-pill); }
+    .spine .ti { text-align: right; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* progressive reveal: each property opens from the spine outwards */
+    :global(.js) .spine tr[data-reveal] { opacity: 1; transform: none; }
+    :global(.js) .spine tr[data-reveal] td { transition: opacity var(--dur-reveal) var(--ease-out) 120ms, transform 800ms var(--ease-out) 120ms; }
+    :global(.js) .spine tr[data-reveal]::before { transition: transform 800ms var(--ease-out); transform-origin: top; }
+    :global(.js) .spine tr[data-reveal]:not(.is-in) .ti { opacity: 0; transform: translateX(1.5rem); }
+    :global(.js) .spine tr[data-reveal]:not(.is-in) .st { opacity: 0; transform: translateX(-1.5rem); }
+    :global(.js) .spine tr[data-reveal]:not(.is-in)::before { transform: scaleY(0); }
+  }
+  .spine-note { margin-top: var(--space-s); font-weight: var(--weight-body); }
+
+  /* references: a typographic band that travels with the scroll (no logos, no autonomous motion) */
+  .refs-ticker { margin-top: var(--space-l); overflow: clip; border-block: var(--border-width) solid var(--color-border); padding-block: var(--space-m); }
+  .ticker-track { display: flex; width: max-content; gap: var(--space-l); white-space: nowrap; padding-inline: var(--gutter); }
+  .ticker-item { display: inline-flex; align-items: baseline; gap: var(--space-s); font-size: var(--type-meta); color: var(--color-text-muted); }
+  .ticker-item b { font-size: var(--type-subtitle); font-weight: var(--weight-body); letter-spacing: -0.025em; color: var(--color-text); }
+  .ticker-item::after { content: ''; align-self: center; width: 6px; height: 6px; margin-left: var(--space-s); border-radius: 50%; background: var(--color-accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ticker-track { animation: ticker linear both; animation-timeline: view(); animation-range: cover; }
+      @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-34%); } }
+    }
+  }
+  .refs { display: grid; gap: var(--space-m); padding-top: var(--space-l); }
+  @media (min-width: 64em) { .refs { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: var(--gutter); align-items: start; } }
+  .refs-list { margin: 0; display: grid; gap: var(--space-m); }
+  @media (min-width: 48em) { .refs-list { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); } }
+  .refs-list dt { font-weight: var(--weight-heading); }
+  .refs-list dd { margin: 0.35em 0 0; color: var(--color-text-muted); }
+  .refs-note { margin: 0; padding: var(--space-m); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
+
+  /* ---------- Featured ---------- */
+  .feature-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-l) var(--gutter); }
+  @media (min-width: 64em) {
+    .feature-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-auto-flow: dense; }
+    .feature--lead { grid-row: span 3; }
+  }
+  .feature-link { display: grid; gap: var(--space-xs); text-decoration: none; }
+  .feature-link :global(.stage) { margin-bottom: var(--space-xs); }
+  .feature-name { font-size: var(--step-1); font-weight: var(--weight-heading); line-height: 1.2; letter-spacing: -0.01em; }
+  .feature--lead .feature-name { font-size: var(--type-subtitle); font-weight: var(--weight-body); letter-spacing: -0.025em; line-height: 1.08; }
+  .feature-summary { color: var(--color-text-muted); max-width: 52ch; }
+  .feature-family { font-weight: var(--weight-body); }
+  @media (min-width: 64em) {
+    .feature:not(.feature--lead) .feature-link { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--space-m); align-items: start; }
+    .feature:not(.feature--lead) .feature-link :global(.stage) { grid-row: 1 / span 3; margin: 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .feature-link :global(img) { transition: transform 700ms var(--ease-out); }
+    .feature-link:hover :global(img) { transform: scale(1.035); }
+    .feature-link:hover .feature-name { text-decoration: underline; text-decoration-thickness: 1px; }
+  }
+
+  /* ---------- Index + search ---------- */
+  .index { padding-top: 0; }
+  .index .ruler { margin-bottom: var(--space-xl); }
+  .finder { display: grid; gap: var(--space-m); margin-bottom: var(--space-l); padding-bottom: var(--space-l); border-bottom: var(--border-width) solid var(--color-border); }
+  .finder[hidden] { display: none; }
+  @media (min-width: 64em) { .finder { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); align-items: start; } .finder-status { grid-column: 1 / -1; } }
+  .search-box { position: relative; }
+  .search-box svg { position: absolute; left: 0.95em; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; pointer-events: none; }
+  .search-field .search-box input { padding-left: 2.8em; font-size: var(--step-0); }
+  .search-box input::-webkit-search-cancel-button { cursor: pointer; }
+  .filters { display: grid; gap: var(--space-s); --swatch-titanio: var(--titanium-grey); --swatch-acero: color-mix(in srgb, var(--mineral) 55%, var(--titanium-grey)); --swatch-mixto: var(--graphite); --swatch-ink-titanio: var(--white); --swatch-ink-acero: var(--graphite); --swatch-ink-mixto: var(--white); }
+  .filter-group { display: grid; gap: var(--space-2xs); }
+  .filter-label { margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .chip {
+    min-height: 44px; padding: 0 1em; border-radius: var(--radius-pill); cursor: pointer; touch-action: manipulation;
+    font: var(--weight-ui) var(--type-meta) / 1 var(--font-sans); color: var(--color-text);
+    background: transparent; border: var(--border-width) solid var(--color-border-control);
+    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  }
+  .chip:active { transform: scale(var(--press-scale)); }
+  .chip[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+  @media (hover: hover) and (pointer: fine) { .chip[aria-pressed='false']:hover { border-color: var(--color-text); } }
+  /* materials are another kind of filter: a squared chip with the metal's own swatch, ticked when on */
+  .chip--material { display: inline-flex; align-items: center; gap: 0.6em; padding: 0 1em 0 0.8em; border-radius: var(--radius); background: var(--white); }
+  .swatch { position: relative; width: 18px; height: 18px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--graphite) 20%, transparent); }
+  .swatch::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid var(--swatch-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform var(--dur-ui) var(--ease-out); }
+  .chip--material[aria-pressed='true'] { background: var(--white); color: var(--color-text); border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+  .chip--material[aria-pressed='true'] .swatch::after { transform: rotate(45deg) scale(1); }
+  .finder-status { margin: 0; }
+
+  .group + .group { margin-top: var(--space-l); }
+  .group[hidden], .row[hidden] { display: none; }
+  .group-title { font-size: var(--step-1); font-weight: var(--weight-heading); letter-spacing: -0.01em; line-height: 1.25; margin: 0 0 var(--space-s); color: var(--color-text); }
+  .group-title a { text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .group-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: var(--border-width) solid var(--color-border); }
+  .row a {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: var(--space-s); align-items: center;
+    padding-block: var(--space-s); text-decoration: none; border-bottom: var(--border-width) solid var(--color-border);
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+  .row a :global(.row-thumb) { --stage-bg: var(--white); }
+  .row-text { display: grid; gap: 0.15em; min-width: 0; }
+  .row-name { font-weight: var(--weight-heading); line-height: 1.3; }
+  .row-summary { color: var(--color-text-muted); font-size: var(--type-meta); line-height: 1.45; }
+  .row-material { display: none; }
+  .row-arrow { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  @media (min-width: 64em) {
+    .row a { grid-template-columns: 120px minmax(0, 1fr) 14rem auto; gap: var(--gutter); }
+    .row-material { display: block; }
+    .row-summary { font-size: var(--step-0); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row a:hover { background: color-mix(in srgb, var(--white) 55%, transparent); }
+    .row a:hover .row-arrow { transform: translateX(5px); color: var(--color-accent); }
+  }
+  .row a:focus-visible { outline-offset: -2px; }
+  .empty { display: grid; gap: var(--space-s); padding: var(--space-l) 0; }
+  .empty[hidden] { display: none; }
+  .empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); }
+</style>

@@ -1,0 +1,11 @@
+---
+// A step of a form: a real sequence, so it is numbered (Data Label Rule allows it). The number sits on a technical
+// rule that runs down the step; the title and one line say what this part is for.
+interface Props { n: number; title: string; hint?: string }
+const { n, title, hint } = Astro.props;
+---
+<fieldset class="step">
+  <legend class="step-head"><span class="step-n" aria-hidden="true">{String(n).padStart(2, '0')}</span><span class="step-title">{title}</span></legend>
+  {hint && <p class="step-hint">{hint}</p>}
+  <div class="step-body"><slot /></div>
+</fieldset>

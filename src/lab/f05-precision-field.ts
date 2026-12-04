@@ -3,7 +3,7 @@
 // field: they refract along its slope, swell on crests and turn signal-red while a wave passes.
 // A faint lattice (technical-drawing vocabulary) makes the field itself visible.
 // Wave sources: cursor wake, taps, and drops emitted by the orbit nodes (keeps touch screens alive).
-import { stage, dots, rng, type StageControl } from './stage';
+import { stage, dots, rng, type Frame, type StageControl } from './stage';
 import { PARTS, ORBITS, orbit, easeOutCubic as ease } from './anatomy';
 
 export interface Focus { cx: number; cy: number; size: number; }
@@ -17,7 +17,9 @@ export interface F05Options {
 
 const STEP = 1 / 60; // fixed solver step: propagation speed no longer depends on refresh rate
 const FEATHER = 56;
-const INK = '#07253f', SIGNAL = '#b1282f', LATTICE = '#b9bfc7', NODE = '#72767f';
+const INK = '#07253f', SIGNAL = '#b1282f', LATTICE = '#b9bfc7', YELLOW = '#f3b234';
+// the three orbit nodes carry the brand inks (never grey): signal red, energy yellow, orbital navy
+const NODE_INK = [SIGNAL, YELLOW, INK], NODE_R = [4.5, 5.5, 4.5];
 
 export interface F05Control extends StageControl { /** Re-read the text boxes (fonts loaded, header changed, entrance ended). */ refresh(): void; }
 
@@ -88,20 +90,29 @@ export default function (canvas: HTMLCanvasElement, opts: F05Options = {}): F05C
     for (let r = 0; r < rows; r += 2) for (let c = 0; c < cols; c += 2, li++) LM[li] = clearance(c * cell, r * cell);
   };
 
-  const control = stage(canvas, {
-    setup(w, h) {
-      cell = w < 640 ? 11 : 12;
-      cols = Math.ceil(w / cell) + 1; rows = Math.ceil(h / cell) + 1;
-      h0 = new Float32Array(cols * rows); h1 = new Float32Array(cols * rows);
-      ln = Math.ceil(cols / 2) * Math.ceil(rows / 2);
-      [LX, LY, LR, LC, LM] = Array.from({ length: 5 }, () => new Float32Array(ln));
-      focus = opts.focus?.(w, h) ?? { cx: w * (w > 900 ? 0.62 : 0.5), cy: h * 0.5, size: Math.min(w / 3.4, h / 3.3) };
-      holes = opts.holes?.() ?? [];
-      buildMask();
-    },
-    draw({ ctx, w, h, t, dt, pointer }) {
+  // Orbit nodes (D-071) keep their own phase, so they never stop: full speed while the anatomy assembles, then
+  // they ease to a third and drift on. Three incommensurate speeds: the combined motion never visibly repeats.
+  const ph = ORBITS.map((_, k) => k * 2);
+  let clock = 0, cyaw = 1, syaw = 0, pscale = 1, dirty = true;
+  const cache = document.createElement('canvas'), cctx = cache.getContext('2d')!;
+  const nodes = (ctx: CanvasRenderingContext2D, dt: number) => {
+    clock += dt;
+    const rate = 0.32 + 0.68 * Math.exp(-Math.max(0, clock - settled) / 2.5);
+    ctx.lineWidth = 2; ctx.strokeStyle = '#f7f7f7';
+    for (let k = 0; k < 3; k++) {
+      ph[k] += dt * (0.35 + k * 0.12) * rate;
+      const [x, y, z] = orbit(k, ph[k]), rx = x * cyaw - z * syaw, rz = x * syaw + z * cyaw, f = 4.5 / (4.5 - rz);
+      ctx.beginPath(); ctx.arc(focus.cx + rx * pscale * f, focus.cy - y * pscale * f, NODE_R[k], 0, 6.2832);
+      ctx.fillStyle = NODE_INK[k]; ctx.stroke(); ctx.fill();
+    }
+  };
+
+  // Everything else moves on its own only while the anatomy assembles (under 5 s), then answers the pointer.
+  // At rest the finished field is cached once and each frame costs one image copy plus the three nodes.
+  const scene = ({ ctx, w, h, t, dt, pointer }: Frame) => {
       const yaw = -0.6 + Math.sin(t * 0.16) * 0.6, cy = Math.cos(yaw), sy = Math.sin(yaw);
       const scale = focus.size, cam = 4.5;
+      cyaw = cy; syaw = sy; pscale = scale;
       const proj = (x: number, y: number, z: number) => {
         const rx = x * cy - z * sy, rz = x * sy + z * cy, f = cam / (cam - rz);
         return [focus.cx + rx * scale * f, focus.cy - y * scale * f, f] as const;
@@ -139,7 +150,7 @@ export default function (canvas: HTMLCanvasElement, opts: F05Options = {}): F05C
       dots(ctx, LX, LY, LR, li, LATTICE);
       dots(ctx, LX, LY, LC, li, SIGNAL);
 
-      // orbit trajectories and their nodes
+      // orbit trajectories (their nodes are drawn last, see nodes())
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(7,37,63,0.2)';
       ORBITS.forEach((_, k) => {
@@ -149,11 +160,6 @@ export default function (canvas: HTMLCanvasElement, opts: F05Options = {}): F05C
           s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.stroke();
-      });
-      ctx.fillStyle = NODE;
-      ORBITS.forEach((_, k) => {
-        const [x, y] = proj(...orbit(k, t * (0.35 + k * 0.12) + k * 2));
-        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.2832); ctx.fill();
       });
 
       // anatomy: assembles from the orbits, then the field passes through it.
@@ -189,6 +195,26 @@ export default function (canvas: HTMLCanvasElement, opts: F05Options = {}): F05C
       }
       dots(ctx, X, Y, Rn, n, INK);
       dots(ctx, X, Y, Rr, n, SIGNAL);
+  };
+
+  const control = stage(canvas, {
+    budget: settled,
+    setup(w, h) {
+      cell = w < 640 ? 11 : 12;
+      cols = Math.ceil(w / cell) + 1; rows = Math.ceil(h / cell) + 1;
+      h0 = new Float32Array(cols * rows); h1 = new Float32Array(cols * rows);
+      ln = Math.ceil(cols / 2) * Math.ceil(rows / 2);
+      [LX, LY, LR, LC, LM] = Array.from({ length: 5 }, () => new Float32Array(ln));
+      focus = opts.focus?.(w, h) ?? { cx: w * (w > 900 ? 0.62 : 0.5), cy: h * 0.5, size: Math.min(w / 3.4, h / 3.3) };
+      holes = opts.holes?.() ?? [];
+      buildMask();
+      cache.width = canvas.width; cache.height = canvas.height; dirty = true;
+    },
+    draw(f) { scene(f); nodes(f.ctx, f.dt); dirty = true; },
+    ambient(f) {
+      if (dirty) { scene({ ...f, dt: 0 }); cctx.drawImage(canvas, 0, 0); dirty = false; }
+      else f.ctx.drawImage(cache, 0, 0, f.w, f.h);
+      nodes(f.ctx, f.dt);
     },
   });
 

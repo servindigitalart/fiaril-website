@@ -1,0 +1,83 @@
+---
+// One field of a site form (D-072), rendered from the shared definition so labels, limits and options match the
+// server. Choice fields are chips (native radios); the privacy check links to the notice. Error and help texts
+// are wired with aria-describedby; forms.ts shows the error next to its field.
+import { campo, type Tipo } from '../../forms/definiciones';
+import { EMPRESA } from '../../content/legal';
+
+// simplified privacy notice next to each consent (LFPDPPP art. 16-II): who, what for, and where the full notice is
+const FIN: Record<Tipo, string> = {
+  cotizacion: 'atender y dar seguimiento a su solicitud de cotización',
+  candidatura: 'evaluar su candidatura y comunicarnos con usted sobre el proceso de selección',
+  contacto: 'responder a su mensaje',
+  privacidad: 'atender su solicitud de derechos y verificar su identidad',
+};
+
+interface Props {
+  tipo: Tipo; name: string; id?: string; label?: string; help?: string; placeholder?: string;
+  autocomplete?: string; inputmode?: 'text' | 'tel' | 'email' | 'numeric'; rows?: number; wide?: boolean;
+  /** messages for this field's error codes (required is always set) */
+  msg?: string; msgFormat?: string;
+}
+const p = Astro.props;
+const c = campo(p.tipo, p.name);
+const id = p.id ?? `${p.tipo}-${p.name}`;
+const label = p.label ?? c.label;
+const req = !!c.required;
+const err = `${id}-e`, help = (c.name === 'privacidad' || p.help) ? `${id}-h` : undefined, count = c.kind === 'textarea' ? `${id}-c` : undefined;
+const describedby = [help, err].filter(Boolean).join(' ');
+const msg = p.msg ?? (c.kind === 'choice' ? 'Elija una opción.' : 'Este campo es obligatorio.');
+const help0 = c.name === 'privacidad' ? `Responsable: ${EMPRESA.razon}. Finalidad: ${FIN[p.tipo]}. No transferimos sus datos a terceros.` : p.help;
+const msgFormat = p.msgFormat ?? (c.kind === 'email' ? 'Escriba un correo válido, por ejemplo nombre@institucion.mx.' : c.kind === 'tel' ? 'Use solo números, espacios y + ( ) -.' : 'Revise este dato.');
+---
+{c.kind === 'hidden' ? (
+  <input type="hidden" name={c.name} value="" data-hidden={c.name} />
+) : c.kind === 'choice' ? (
+  <fieldset class:list={['field', 'choices', { wide: p.wide }]} aria-describedby={describedby} data-choice={c.name}>
+    <legend class="field-label">{label}{req ? <span class="req" aria-hidden="true"></span> : <span class="opt">Opcional</span>}{req && <span class="sr-only"> (obligatorio)</span>}</legend>
+    <div class="chips">
+      {c.options!.map((o, i) => (
+        <label class="chip-opt"><input type="radio" name={c.name} value={o.value} required={req && i === 0} /><span>{o.label}</span></label>
+      ))}
+    </div>
+    {p.help && <p class="help" id={help}>{p.help}</p>}
+    <p class="error" id={err} data-msg={msg} data-msg-format={msgFormat}></p>
+  </fieldset>
+) : c.kind === 'check' ? (
+  <div class:list={['field', 'check', { wide: p.wide ?? true }]}>
+    <input id={id} name={c.name} type="checkbox" value="si" required={req} aria-describedby={describedby} />
+    <label for={id}>{c.name === 'privacidad' ? <>He leído y acepto el <a href="/privacidad/" target="_blank" rel="noopener">aviso de privacidad<span class="sr-only"> (se abre en otra pestaña)</span></a>.</> : <slot>{label}</slot>}</label>
+    {help0 && <p class="help" id={help}>{help0}</p>}
+    <p class="error" id={err} data-msg={c.name === 'privacidad' ? 'Confirme que ha leído el aviso de privacidad.' : msg}></p>
+  </div>
+) : c.kind === 'file' ? (
+  <div class:list={['field', { wide: p.wide ?? true }]}>
+    <label class="field-label" for={id}>{label}{req && <span class="req" aria-hidden="true"></span>}{req && <span class="sr-only"> (obligatorio)</span>}</label>
+    <div class="file">
+      <input id={id} name={c.name} type="file" accept="application/pdf,.pdf" required={req} data-max-bytes={c.max} aria-describedby={describedby} />
+      <div class="file-zone" aria-hidden="true">
+        <svg class="file-icon" viewBox="0 0 32 40"><path d="M4 1h16l9 9v27a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" /><path d="M20 1v9h9" /><path class="file-mark" d="M9 26l5 5 9-11" /></svg>
+        <span class="file-text"><span class="file-name" data-empty="Arrastre su PDF aquí o selecciónelo">Arrastre su PDF aquí o selecciónelo</span><span class="file-meta">PDF · máximo {Math.round(c.max! / 1048576)} MB</span></span>
+        <span class="file-button">Seleccionar PDF</span>
+      </div>
+    </div>
+    <div class="file-row">{p.help && <p class="help" id={help}>{p.help}</p>}<button class="file-remove" type="button" hidden>Quitar archivo</button></div>
+    <p class="error" id={err} data-msg="Adjunte su CV en PDF." data-msg-type="El archivo debe ser un PDF." data-msg-size={`El archivo supera ${Math.round(c.max! / 1048576)} MB. Adjunte una versión más ligera.`} data-msg-unsafe="Este PDF contiene contenido activo (scripts o archivos incrustados). Expórtelo de nuevo como PDF simple."></p>
+  </div>
+) : (
+  <div class:list={['field', { wide: p.wide }]}>
+    <div class="field-head">
+      <label for={id}>{label}{req && <span class="req" aria-hidden="true"></span>}{req && <span class="sr-only"> (obligatorio)</span>}</label>
+      {!req && <span class="opt">Opcional</span>}
+      {count && <span class="count" id={count} aria-hidden="true" data-max={c.max}>0 / {c.max}</span>}
+    </div>
+    <div class="control">
+      {c.kind === 'textarea'
+        ? <textarea id={id} name={c.name} rows={p.rows ?? 5} maxlength={c.max} required={req} placeholder={p.placeholder} aria-describedby={describedby} />
+        : <input id={id} name={c.name} type={c.kind} maxlength={c.max} required={req} placeholder={p.placeholder} autocomplete={p.autocomplete} inputmode={p.inputmode}
+            spellcheck={c.kind === 'email' ? 'false' : undefined} pattern={c.pattern?.source} aria-describedby={describedby} />}
+    </div>
+    {p.help && <p class="help" id={help}>{p.help}</p>}
+    <p class="error" id={err} data-msg={msg} data-msg-format={msgFormat} data-msg-too-long={`Máximo ${c.max} caracteres.`}></p>
+  </div>
+)}

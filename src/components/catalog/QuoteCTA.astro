@@ -1,0 +1,43 @@
+---
+// The catalogue's close: a navy chapter that turns interest into a quote request.
+// WhatsApp appears only once the number is confirmed (src/contact.ts, D-052). No invented channels.
+import { whatsappHref } from '../../contact';
+import { MARCAS } from '../../content/catalogo/catalogo';
+
+interface Props {
+  title: string;
+  text: string;
+  quoteHref: string;
+  quoteLabel?: string;
+  /** Prefilled WhatsApp message (product name), used only when a number is configured. */
+  whatsappText?: string;
+  secondary?: { href: string; label: string; download?: boolean };
+}
+const { title, text, quoteHref, quoteLabel = 'Solicitar cotización', whatsappText, secondary } = Astro.props;
+const wa = whatsappText ? whatsappHref(whatsappText) : null;
+---
+<section class="quote-cta surface-navy section" data-surface="navy" aria-labelledby="cta-title">
+  <div class="wrap cta-grid">
+    <h2 id="cta-title" class="t-title" data-reveal>{title}</h2>
+    <div class="cta-body">
+      <p class="t-lead" data-reveal style="--i: 1">{text}</p>
+      <div class="cta-actions" data-reveal style="--i: 2">
+        <a class="btn cta-primary" href={quoteHref}>{quoteLabel}</a>
+        {wa && <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a>}
+        {secondary && <a class="btn btn--ghost" href={secondary.href} download={secondary.download ? '' : undefined}>{secondary.label}</a>}
+      </div>
+      <p class="t-meta cta-note">{MARCAS}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-grid { display: grid; gap: var(--space-l); }
+  @media (min-width: 64em) { .cta-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--gutter); align-items: end; } }
+  .cta-grid .t-title { max-width: 16ch; }
+  .cta-body { display: grid; gap: var(--space-m); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); }
+  .cta-primary { --color-primary: var(--signal-red); --color-on-primary: var(--white); border-color: var(--signal-red); }
+  @media (hover: hover) and (pointer: fine) { .cta-primary:hover { background: transparent; color: var(--mineral); border-color: var(--mineral); } }
+  .cta-note { font-weight: var(--weight-body); max-width: 60ch; opacity: 0.85; }
+</style>

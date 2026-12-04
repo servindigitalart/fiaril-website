@@ -1,0 +1,206 @@
+/* ===================== Site forms (D-072) =====================
+   One system for quote, careers, contact and privacy requests. Editorial, technical, calm:
+   - steps numbered on a drawing rule (a real sequence);
+   - fields with a visible label, a dot for "required", "Opcional" for the rest, and an accent line that draws
+     across the field on focus and stays drawn on error (the same gesture as the Family Explorer's active row);
+   - choices as chips (native radios) with an orbit node that fills when chosen;
+   - the closing band ends in the send "instrument": the footer CTA's pill, arrow disc and ink.
+   Colours come from the surface tokens, so the same markup works on mineral, mist and navy. */
+
+.xform { --f-gap: clamp(1.25rem, 1rem + 1vw, 1.75rem); container-type: inline-size; position: relative; }
+.xform-form { display: grid; gap: var(--space-l); }
+.xform-form[hidden] { display: none; }
+.xform .trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
+.xform-legend { display: flex; align-items: center; gap: 0.1em; margin: 0; font-size: var(--type-meta); color: var(--color-text-muted); }
+
+.xform .req { display: inline-block; width: 6px; height: 6px; margin-left: 0.45em; border-radius: 50%; background: var(--color-accent); transform: translateY(-0.2em); }
+.xform .xform-legend .req { margin: 0 0.45em 0 0; transform: none; }
+.xform .opt { margin-left: auto; font-size: var(--type-meta); font-weight: var(--weight-body); color: var(--color-text-muted); }
+
+/* ---------- steps ---------- */
+.xform .step { position: relative; min-width: 0; margin: 0; padding: 0 0 0 3.5rem; border: 0; }
+.xform .step::before { content: ''; position: absolute; left: 1.05rem; top: 3rem; bottom: 0.25rem; width: 1px; background: var(--color-border-control); opacity: 0.55; }
+.xform .step-head { display: flex; align-items: baseline; gap: 0.6em; padding: 0; font-size: var(--step-1); font-weight: var(--weight-body); line-height: 1.2; letter-spacing: -0.01em; color: var(--color-text); }
+.xform .step-n { position: absolute; left: 0; top: -0.15rem; font-size: var(--step-2); font-weight: var(--weight-display); line-height: 1; letter-spacing: -0.03em; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.xform .step-hint { margin: 0.35rem 0 0; max-width: 52ch; font-size: var(--type-meta); color: var(--color-text-muted); }
+.xform .step-body { display: grid; gap: var(--f-gap) var(--space-s); margin-top: var(--space-m); }
+@container (min-width: 34rem) {
+  .xform .step-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .xform .step-body > .wide { grid-column: 1 / -1; }
+}
+@container (max-width: 29.99rem) {
+  .xform .step { padding-left: 0; }
+  .xform .step::before { display: none; }
+  .xform .step-n { position: static; font-size: var(--step-1); font-weight: var(--weight-heading); }
+}
+
+/* ---------- fields ---------- */
+.xform .field { display: grid; gap: 0.55rem; align-content: start; min-width: 0; }
+.xform .field-head { display: flex; align-items: baseline; gap: 0.75rem; }
+.xform :is(.field-head label, .field-label) { display: inline-flex; align-items: baseline; font-size: 0.9375rem; font-weight: var(--weight-heading); color: var(--color-text); }
+.xform .count { margin-left: auto; font-size: var(--type-meta); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.xform .opt + .count { margin-left: 0.75rem; }
+.xform .count[data-near] { color: var(--color-accent); }
+.xform .help { margin: 0; font-size: var(--type-meta); color: var(--color-text-muted); max-width: 60ch; }
+.xform .control { position: relative; }
+.xform .control::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-panel) var(--ease-out);
+}
+.xform .control:focus-within::after, .xform .control:has([aria-invalid])::after { transform: scaleX(1); }
+.xform .control :is(input, textarea) {
+  display: block; width: 100%; min-height: 3.5rem; padding: 0.95rem 1rem; margin: 0;
+  font: inherit; font-size: var(--step-0); color: var(--color-text); background: var(--field-bg, var(--color-surface-raised));
+  border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius);
+  transition: border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.xform .control textarea { min-height: 9rem; resize: vertical; line-height: 1.55; }
+.xform .control ::placeholder { color: var(--color-text-muted); opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .control :is(input, textarea):not(:focus):hover { border-color: var(--color-text-muted); } }
+.xform .control :is(input, textarea):focus-visible { outline: 2px solid transparent; border-color: var(--color-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 24%, transparent); }
+.xform .control [aria-invalid] { border-color: var(--color-accent); }
+.xform .error { display: flex; gap: 0.45em; align-items: baseline; margin: 0; font-size: var(--type-meta); font-weight: var(--weight-ui); color: var(--color-accent); }
+.xform .error::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transform: translateY(-1px); }
+.xform .error:empty { display: none; }
+
+/* ---------- choices: chips with an orbit node ---------- */
+.xform .choices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.xform .choices > legend { display: flex; align-items: baseline; width: 100%; padding: 0; margin-bottom: 0.7rem; }
+.xform .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.xform .chip-opt { position: relative; display: inline-flex; }
+.xform .chip-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.xform .chip-opt span {
+  display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0.55em 1.15em 0.55em 0.9em;
+  font-size: 0.9375rem; font-weight: var(--weight-ui); color: var(--color-text); background: var(--field-bg, var(--color-surface-raised));
+  border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-pill);
+  transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.xform .chip-opt span::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.55; transition: background-color var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out); }
+.xform .chip-opt input:checked + span { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.xform .chip-opt input:checked + span::before { background: currentColor; opacity: 1; transform: scale(1.1); }
+.xform .chip-opt input:active + span { transform: scale(var(--press-scale)); }
+.xform .chip-opt input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.xform .chip-opt input[aria-invalid] + span { border-color: var(--color-accent); }
+@media (hover: hover) and (pointer: fine) { .chip-opt input:not(:checked):hover + span { border-color: var(--color-text-muted); } }
+
+/* ---------- consent check: its own quiet card ---------- */
+.xform .check { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.85rem; row-gap: 0.4rem; align-items: start; padding: 1rem 1.1rem; border: var(--border-width) solid var(--color-border); border-radius: var(--radius); background: var(--field-bg, var(--color-surface-raised)); }
+.xform .check:has([aria-invalid]) { border-color: var(--color-accent); }
+.xform .check input {
+  appearance: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0.05rem 0 0; cursor: pointer;
+  border: var(--border-width) solid var(--color-border-control); border-radius: 4px; background: var(--field-bg, var(--color-surface-raised));
+  transition: background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.xform .check input::after { content: ''; width: 11px; height: 6px; border: solid var(--color-on-primary); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform var(--dur-ui) var(--ease-out); }
+.xform .check input:checked { background: var(--color-primary); border-color: var(--color-primary); }
+.xform .check input:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
+.xform .check input:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.xform .check input[aria-invalid] { border-color: var(--color-accent); }
+.xform .check label { font-size: 0.9375rem; line-height: 1.5; cursor: pointer; }
+.xform .check :is(.help, .error) { grid-column: 2; }
+
+/* ---------- file: a drop zone that names the file ---------- */
+.xform .file { position: relative; }
+.xform .file input[type='file'] { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.xform .file-zone {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 6rem; padding: 1.1rem 1.25rem;
+  border: var(--border-width) dashed var(--color-border-control); border-radius: var(--radius); background: var(--field-bg, var(--color-surface-raised));
+  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.xform .file-icon { width: 28px; height: 35px; fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; stroke-linejoin: round; }
+.xform .file-mark { stroke: var(--color-accent); stroke-width: 2.5; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 500ms var(--ease-out); }
+.xform .file-text { display: grid; gap: 0.2rem; min-width: 0; }
+.xform .file-name { font-size: 0.9375rem; font-weight: var(--weight-heading); color: var(--color-text); overflow-wrap: anywhere; }
+.xform .file-meta { font-size: var(--type-meta); color: var(--color-text-muted); }
+.xform .file-button { font-size: var(--type-meta); font-weight: var(--weight-ui); padding: 0.6em 1.1em; border-radius: var(--radius-pill); border: var(--border-width) solid var(--color-text); white-space: nowrap; }
+.xform .field[data-has-file] .file-zone { border-style: solid; border-color: var(--color-text); }
+.xform .field[data-has-file] .file-mark { stroke-dashoffset: 0; }
+.xform .file-zone[data-drag] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 8%, var(--field-bg, var(--color-surface-raised))); }
+.xform .file input:focus-visible + .file-zone { border-color: var(--color-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 24%, transparent); }
+.xform .file input[aria-invalid] + .file-zone { border-color: var(--color-accent); }
+@media (hover: hover) and (pointer: fine) { .file:hover .file-zone { border-color: var(--color-text-muted); } }
+@container (max-width: 29.99rem) { .file-zone { grid-template-columns: auto minmax(0, 1fr); } .file-button { grid-column: 1 / -1; justify-self: start; } }
+.xform .file-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.xform .file-row:not(:has(> :not([hidden]))) { display: none; }
+.xform .file-remove {
+  min-height: 44px; padding: 0 1em; border-radius: var(--radius-pill); border: var(--border-width) solid var(--color-border-control);
+  background: transparent; color: var(--color-text); font: var(--weight-ui) var(--type-meta) / 1 var(--font-sans); cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.xform .file-remove:active { transform: scale(var(--press-scale)); }
+@media (hover: hover) and (pointer: fine) { .file-remove:hover { border-color: var(--color-text); } }
+
+/* ---------- the closing band and the send instrument ---------- */
+.xform-close { position: relative; display: grid; gap: var(--space-m); padding-top: var(--space-l); }
+/* a technical rule with ticks closes the form, like the footer's */
+.xform-close::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 10px; border-top: var(--border-width) solid var(--color-border-control);
+  background: linear-gradient(90deg, var(--color-border-control) 1px, transparent 1px) 0 0 / 64px 10px, linear-gradient(90deg, var(--color-border-control) 1px, transparent 1px) 0 0 / 16px 5px;
+  background-repeat: repeat-x; opacity: 0.5;
+}
+.xform-note { margin: 0; max-width: 54ch; font-size: 0.9375rem; color: var(--color-text-muted); }
+.xform .send-row { display: flex; }
+.xform .send {
+  position: relative; display: inline-flex; align-items: center; gap: 1.25rem; min-height: 4.25rem; padding: 0.5rem 0.5rem 0.5rem clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  overflow: hidden; isolation: isolate; border: 0; border-radius: var(--radius-pill); cursor: pointer; touch-action: manipulation;
+  background: var(--color-primary); color: var(--color-on-primary);
+  font: var(--weight-ui) var(--step-1) / 1.1 var(--font-sans); letter-spacing: -0.01em;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.xform .send-ink { position: absolute; z-index: -1; right: 2.1rem; top: 50%; width: 240%; aspect-ratio: 1; border-radius: 50%; background: var(--color-accent); transform: translate(50%, -50%) scale(0); transition: transform 560ms var(--ease-out); }
+.xform .send-disc { position: relative; display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--color-on-primary); color: var(--color-primary); }
+.xform .send-label { text-align: left; }
+.xform .send-arrow { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--dur-panel) var(--ease-out), opacity var(--dur-ui) var(--ease-out); }
+.xform .send-orbit { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; fill: none; stroke: currentColor; stroke-width: 1.2; transition: opacity var(--dur-ui) var(--ease-out); }
+.xform .send-orbit circle:first-child { stroke-opacity: 0.35; stroke-dasharray: 2 3; }
+.xform .send-node { fill: var(--color-accent); stroke: none; }
+.xform .send:active { transform: scale(var(--press-scale)); }
+.xform .send:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.xform .send:focus-visible .send-ink { transform: translate(50%, -50%) scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .xform .send:hover .send-ink { transform: translate(50%, -50%) scale(1); }
+  .xform .send:hover .send-arrow { transform: translateX(3px); }
+}
+/* sending: the ink stays, the arrow gives way to an orbit with its node travelling round the disc */
+.xform[data-sending] .send { cursor: progress; }
+.xform[data-sending] .send-ink { transform: translate(50%, -50%) scale(1); }
+.xform[data-sending] .send-arrow { opacity: 0; transform: scale(0.6); }
+.xform[data-sending] .send-orbit { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .xform[data-sending] .send-orbit { animation: send-orbit 1.2s linear infinite; }
+  @keyframes send-orbit { to { transform: rotate(360deg); } }
+}
+@container (max-width: 29.99rem) { .send-row { display: grid; } .send { justify-content: space-between; } }
+
+/* status line: sending, a field summary, or a server error (role=status, focusable for errors) */
+.xform-status:empty { display: none; }
+.xform-status { display: flex; gap: 0.75rem; align-items: flex-start; margin: 0; padding: 0.9rem 1.1rem; border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius); background: var(--field-bg, var(--color-surface-raised)); font-size: 0.9375rem; line-height: 1.5; color: var(--color-text); outline-offset: 4px; }
+.xform-status::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 0.5em; border-radius: 50%; background: var(--color-text-muted); }
+.xform-status:is([data-state='error'], [data-state='invalid']) { border-color: var(--color-accent); }
+.xform-status:is([data-state='error'], [data-state='invalid'])::before { background: var(--color-accent); }
+.xform-status[data-state='sending'] { border-style: dashed; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .xform-status:not(:empty) { animation: status-in var(--dur-panel) var(--ease-out); }
+  @keyframes status-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+/* ---------- confirmation: replaces the form once Resend accepted the message ---------- */
+.xform .sent { display: grid; justify-items: start; gap: var(--space-m); padding-block: var(--space-m); }
+.xform .sent[hidden] { display: none; }
+.xform .sent h2:focus { outline: none; }
+.xform .sent-mark { width: 64px; height: 64px; fill: none; stroke-width: 2; }
+.xform .sent-mark circle { stroke: var(--color-border-control); }
+.xform .sent-mark path { stroke: var(--color-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; }
+@media (prefers-reduced-motion: no-preference) {
+  .xform .sent:not([hidden]) .sent-mark path { animation: sent-draw 700ms var(--ease-out) 150ms both; }
+  .xform .sent:not([hidden]) > :not(.sent-mark) { animation: status-in var(--dur-reveal) var(--ease-out) both; }
+  @keyframes sent-draw { from { stroke-dashoffset: 48; } }
+}
+.xform .sent-body { margin: 0; max-width: 52ch; color: var(--color-text-muted); }
+.xform .sent-meta { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); margin: 0; padding-top: var(--space-s); border-top: var(--border-width) solid var(--color-border); }
+.xform .sent-meta div { display: grid; gap: 0.2rem; }
+.xform .sent-meta dd { margin: 0; font-weight: var(--weight-heading); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.xform .sent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-m); }
+.xform .sent-next { display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; font-weight: var(--weight-heading); color: var(--color-accent); text-decoration: none; }
+.xform .sent-next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--dur-ui) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .sent-next:hover svg { transform: translateX(4px); } }

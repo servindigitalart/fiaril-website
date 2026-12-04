@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T10:04:21+00:00",
+  "generatedAt": "2026-12-03T17:43:05+00:00",
   "title": "Design System: FIARIL Orthopedics",
   "extensions": {
     "colorMeta": {
@@ -217,7 +217,27 @@
       {
         "name": "dur-reveal",
         "value": "600ms",
-        "purpose": "Revelado narrativo único; nunca en controles."
+        "purpose": "Entradas data-reveal de texto (opacidad + 14 px); nunca en controles."
+      },
+      {
+        "name": "reveal-stagger",
+        "value": "70ms",
+        "purpose": "Retardo por índice --i entre entradas consecutivas."
+      },
+      {
+        "name": "reveal-mask",
+        "value": "1000ms clip-path, 1200ms transform",
+        "purpose": "Desenmascarado de imágenes: inset 14% → 0, escala 1.06 → 1."
+      },
+      {
+        "name": "connector-bead",
+        "value": "1800ms ease-in-out, 900ms delay, 3 iterations",
+        "purpose": "Cuenta del Connector: tres pasadas y se detiene (WCAG 2.2.2)."
+      },
+      {
+        "name": "family-crossfade",
+        "value": "420ms ease-out",
+        "purpose": "Cambio de panel del Family Explorer al señalar o enfocar una fila."
       }
     ],
     "breakpoints": [
@@ -259,6 +279,46 @@
       "description": "Acción principal sobre superficie navy; el foco pasa a amarillo.",
       "html": "<div class=\"ds-inv\"><button class=\"ds-btn ds-btn-inv\">Solicitar cotización</button></div>",
       "css": ".ds-btn{display:inline-flex;align-items:center;min-height:44px;padding:.85em 1.4em;font:500 .875rem/1 'Manrope Variable',system-ui,sans-serif;letter-spacing:.04em;border-radius:999px;border:1px solid #07253f;cursor:pointer;transition:background-color 160ms cubic-bezier(.23,1,.32,1),color 160ms cubic-bezier(.23,1,.32,1),transform 120ms cubic-bezier(.23,1,.32,1)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid #b1282f;outline-offset:3px}.ds-inv{background:#07253f;padding:24px}.ds-btn-inv{background:#f7f7f7;color:#07253f;border-color:#f7f7f7}.ds-btn-inv:focus-visible{outline-color:#f3b234}"
+    },
+    {
+      "name": "Family Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-family",
+      "description": "Filtro de familia del catálogo: pill, selección única; pulsado en navy.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Todas</button><button class=\"ds-chip\" aria-pressed=\"false\">Osteosíntesis</button><button class=\"ds-chip\" aria-pressed=\"false\">Intramedular</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:.5rem}.ds-chip{min-height:44px;padding:0 1em;border-radius:999px;cursor:pointer;font:500 .875rem/1 'Manrope Variable',system-ui,sans-serif;color:#07253f;background:transparent;border:1px solid #72767f;transition:background-color 160ms cubic-bezier(.23,1,.32,1),color 160ms cubic-bezier(.23,1,.32,1),border-color 160ms cubic-bezier(.23,1,.32,1),transform 120ms cubic-bezier(.23,1,.32,1)}.ds-chip:active{transform:scale(.97)}.ds-chip:focus-visible{outline:2px solid #b1282f;outline-offset:3px}.ds-chip[aria-pressed=true]{background:#07253f;color:#fff;border-color:#07253f}@media (hover:hover) and (pointer:fine){.ds-chip[aria-pressed=false]:hover{border-color:#07253f}}"
+    },
+    {
+      "name": "Material Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-material",
+      "description": "Filtro de material: chip cuadrado con la muestra del metal siempre visible; pulsado con borde y anillo de acento y marca sobre la muestra.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-mchip\" aria-pressed=\"true\" style=\"--sw:#72767f;--ink:#fff\"><span class=\"ds-sw\"></span>Titanio</button><button class=\"ds-mchip\" aria-pressed=\"false\" style=\"--sw:#bbbdc1;--ink:#222\"><span class=\"ds-sw\"></span>Acero inoxidable</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:.5rem}.ds-mchip{display:inline-flex;align-items:center;gap:.6em;min-height:44px;padding:0 1em 0 .8em;border-radius:2px;cursor:pointer;font:500 .875rem/1 'Manrope Variable',system-ui,sans-serif;color:#07253f;background:#fff;border:1px solid #72767f;transition:border-color 160ms cubic-bezier(.23,1,.32,1),transform 120ms cubic-bezier(.23,1,.32,1)}.ds-mchip:active{transform:scale(.97)}.ds-mchip:focus-visible{outline:2px solid #b1282f;outline-offset:3px}.ds-sw{position:relative;width:18px;height:18px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(34,34,34,.2)}.ds-sw::after{content:'';position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform 200ms cubic-bezier(.23,1,.32,1)}.ds-mchip[aria-pressed=true]{border-color:#b1282f;box-shadow:inset 0 0 0 1px #b1282f}.ds-mchip[aria-pressed=true] .ds-sw::after{transform:rotate(45deg) scale(1)}@media (hover:hover) and (pointer:fine){.ds-mchip[aria-pressed=false]:hover{border-color:#07253f}}"
+    },
+    {
+      "name": "Connector",
+      "kind": "custom",
+      "refersTo": "connector",
+      "description": "Enlace de continuidad que cierra una sección: raíl fino con una cuenta que baja tres veces y se detiene.",
+      "html": "<a class=\"ds-conn\" href=\"#\"><span class=\"ds-rail\"><span class=\"ds-bead\"></span></span><span class=\"ds-ct\"><span class=\"ds-cl\">Seis familias de sistemas</span><span class=\"ds-cd\">21 sistemas del catálogo 2026</span></span><svg class=\"ds-ca\" viewBox=\"0 0 24 24\"><path d=\"M12 4v15M6 13l6 6 6-6\"/></svg></a>",
+      "css": ".ds-conn{display:inline-grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;min-height:44px;padding-block:.25rem;text-decoration:none;color:#07253f;font-family:'Manrope Variable',system-ui,sans-serif}.ds-rail{position:relative;width:1px;height:2.75rem;overflow:clip;background:#72767f}.ds-bead{position:absolute;left:0;top:0;width:100%;height:40%;background:#b1282f;transform:translateY(-100%);animation:ds-travel 1800ms cubic-bezier(.77,0,.175,1) 900ms 3 both}@keyframes ds-travel{to{transform:translateY(260%)}}.ds-ct{display:grid;gap:.1em}.ds-cl{font-weight:600;line-height:1.3}.ds-cd{font-size:.875rem;color:#5b5f67;line-height:1.4}.ds-ca{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform 200ms cubic-bezier(.23,1,.32,1),color 200ms cubic-bezier(.23,1,.32,1)}.ds-conn:focus-visible{outline:2px solid #b1282f;outline-offset:3px}@media (hover:hover) and (pointer:fine){.ds-conn:hover .ds-ca{transform:translateY(4px);color:#b1282f}.ds-conn:hover .ds-cl{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}@media (prefers-reduced-motion:reduce){.ds-bead{animation:none}}"
+    },
+    {
+      "name": "Family Explorer Row",
+      "kind": "nav",
+      "refersTo": "family-explorer",
+      "description": "Fila del índice de familias (escritorio): la activa se marca con una línea de acento de 2 px que se dibuja a todo el ancho, nunca con barra lateral.",
+      "html": "<ol class=\"ds-fx\"><li><a class=\"ds-fxr\" data-on href=\"#\"><span class=\"ds-fxn\">Osteosíntesis</span><span class=\"ds-fxc\">6 SISTEMAS</span><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></a></li><li><a class=\"ds-fxr\" href=\"#\"><span class=\"ds-fxn\">Clavos intramedulares</span><span class=\"ds-fxc\">4 SISTEMAS</span><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h13M13 6l6 6-6 6\"/></svg></a></li></ol>",
+      "css": ".ds-fx{list-style:none;margin:0;padding:0;border-top:1px solid rgba(7,37,63,.14);font-family:'Manrope Variable',system-ui,sans-serif}.ds-fxr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:1.5rem;padding-block:1rem;text-decoration:none;color:#07253f;border-bottom:1px solid rgba(7,37,63,.14)}.ds-fxr::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#b1282f;transform:scaleX(0);transform-origin:left;transition:transform 320ms cubic-bezier(.23,1,.32,1)}.ds-fxn{font-size:1.75rem;font-weight:400;letter-spacing:-.02em;line-height:1.2;color:#5b5f67;transition:color 160ms cubic-bezier(.23,1,.32,1),transform 320ms cubic-bezier(.23,1,.32,1)}.ds-fxc{font-size:.875rem;font-weight:600;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:#b1282f}.ds-fxr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform 200ms cubic-bezier(.23,1,.32,1),color 200ms cubic-bezier(.23,1,.32,1)}.ds-fxr[data-on]::after,.ds-fxr:hover::after,.ds-fxr:focus-visible::after{transform:scaleX(1)}.ds-fxr[data-on] .ds-fxn,.ds-fxr:hover .ds-fxn,.ds-fxr:focus-visible .ds-fxn{color:#07253f;transform:translateX(.35rem)}.ds-fxr[data-on] svg,.ds-fxr:hover svg{transform:translateX(4px);color:#b1282f}.ds-fxr:focus-visible{outline:2px solid #b1282f;outline-offset:-2px}"
+    },
+    {
+      "name": "Stage",
+      "kind": "card",
+      "refersTo": "stage",
+      "description": "Caja de luz para fotografía real de producto: siempre contain, placa que continúa el color de borde de la foto, radio de 2 px, sin filtros.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-obj\"></div></div>",
+      "css": ".ds-stage{position:relative;width:320px;aspect-ratio:4/3;overflow:clip;border-radius:2px;background:color-mix(in srgb,#f7f7f7 86%,#72767f)}.ds-obj{position:absolute;inset:18% 12%;border-radius:999px;background:linear-gradient(180deg,#c7c9ce,#7f828b);transform:rotate(-24deg) scaleY(.22)}"
     },
     {
       "name": "Data Label",
@@ -319,6 +379,11 @@
         "section": "typography"
       },
       {
+        "name": "The Solid Ground Rule",
+        "body": "El texto nunca va sobre una trama activa; se apoya en un plano sólido de la superficie.",
+        "section": "layout"
+      },
+      {
         "name": "The Flat-By-Default Rule",
         "body": "Nada en reposo lleva sombra.",
         "section": "elevation"
@@ -333,7 +398,10 @@
       "**Do** usar `--color-accent` y `--color-focus` en lugar de rojo o amarillo directos, para que la superficie decida (The Surface Swap Rule).",
       "**Do** reservar `.display` para una sola frase por página.",
       "**Do** apoyar todo texto sobre un plano sólido de la superficie.",
-      "**Do** dar a cada animación autónoma de más de 5 s un control de pausa y un estado estático.",
+      "**Do** limitar el movimiento autónomo a menos de 5 s (presupuesto de `stage()`) y ligar el resto al scroll o al puntero, siempre con estado estático para reduced motion. Única excepción, por decisión de FIARIL: los tres nodos orbitales del hero, lentos y continuos (D-071).",
+      "**Do** apoyar el texto sobre plano sólido también junto a fotografías a sangre: en Acompañamiento la foto empieza donde termina la columna de texto, y en estrecho va encima.",
+      "**Do** ligar el movimiento de scroll solo a la posición nativa de lectura, con un estado final estático para reduced motion.",
+      "**Do** cerrar cada sección de un recorrido con un Connector y limitar su animación a tres pasadas.",
       "**Do** marcar con `.pending` todo dato no confirmado por FIARIL.",
       "**Do** mostrar el logo solo sobre superficies claras y a una altura de contenido de al menos unos 136 px; por debajo, el isotipo."
     ],
@@ -345,7 +413,13 @@
       "**Don't** tener más de un campo generativo animado visible a la vez.",
       "**Don't** redibujar, vectorizar, recolorear ni invertir el logo.",
       "**Don't** usar la paleta medtech genérica de azules fríos ni gradientes decorativos.",
-      "**Don't** usar `transition: all` ni animar propiedades de layout."
+      "**Don't** usar `transition: all` ni animar propiedades de layout.",
+      "**Don't** poner una etiqueta kicker o eyebrow sobre títulos de sección o de paso (familia, número, categoría): el título y su frase de contexto bastan.",
+      "**Don't** secuestrar el scroll, forzar snapping obligatorio ni usar parallax excesivo.",
+      "**Don't** marcar la fila o el elemento activo con una barra lateral de color; se usa la línea de acento a todo el ancho.",
+      "**Don't** usar logotipos de normas o autoridades (ISO, COFEPRIS); las referencias son tipográficas.",
+      "**Don't** recortar con `cover`, filtrar ni recolorear fotografías reales de producto salvo bandejas centradas que quedan enteras.",
+      "**Don't** poner botones de pausa flotantes; si algo se mueve solo más de 5 s, se le pone presupuesto o se liga al scroll."
     ]
   }
 }

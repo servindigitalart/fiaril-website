@@ -1,0 +1,295 @@
+---
+// /catalogo/[familia]/[producto]/ — product sheet. Answers, in order: what it is, what it offers,
+// its technical data, where to ask. Two voices: technical description + plain-language body (Markdown).
+import Base from '../../../layouts/Base.astro';
+import Stage from '../../../components/catalog/Stage.astro';
+import Crumbs from '../../../components/catalog/Crumbs.astro';
+import QuoteCTA from '../../../components/catalog/QuoteCTA.astro';
+import { render } from 'astro:content';
+import { familia as getFamilia } from '../../../content/catalogo/familias';
+import { productos, productoUrl, cotizarUrl, materialNombre, pdfPagina, type Producto } from '../../../content/catalogo/catalogo';
+
+export async function getStaticPaths() {
+  const todos = await productos();
+  return todos.map((p) => ({ params: { familia: p.data.familia, producto: p.id }, props: { p, hermanos: todos.filter((o) => o.data.familia === p.data.familia && o.id !== p.id) } }));
+}
+interface Props { p: Producto; hermanos: Producto[] }
+const { p, hermanos } = Astro.props;
+const d = p.data;
+const fam = getFamilia(d.familia);
+const { Content } = await render(p);
+const imgs = d.imagenes;
+const ficha = [d.especificaciones, d.beneficios, d.indicaciones, d.componentes].filter(Boolean).length;
+
+const title = `${d.nombre} · ${fam.nombre} · FIARIL`;
+const url = (path: string) => new URL(path, Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: url('/') },
+    { '@type': 'ListItem', position: 2, name: 'Catálogo', item: url('/catalogo/') },
+    { '@type': 'ListItem', position: 3, name: fam.nombre, item: url(`/catalogo/${fam.slug}/`) },
+    { '@type': 'ListItem', position: 4, name: d.nombre, item: url(productoUrl(p)) },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: d.nombre, description: d.resumen, url: url(productoUrl(p)), inLanguage: 'es-MX',
+    about: { '@type': 'Thing', name: d.nombre, description: d.descripcion } },
+];
+---
+<Base flush {title} description={d.resumen} image={imgs[0].src} imageAlt={imgs[0].alt} {jsonLd}>
+  <section class="sheet-head surface-mineral" data-surface="mineral" aria-labelledby="product-title">
+    <div class="wrap head-grid">
+      <div class="head-copy">
+        <Crumbs items={[{ href: '/', label: 'Inicio' }, { href: '/catalogo/', label: 'Catálogo' }, { href: `/catalogo/${fam.slug}/`, label: fam.nombre }, { label: d.nombre }]} />
+        <h1 id="product-title" class="t-title">{d.nombre.split(/\/(?=[A-ZÁÉÍÓÚ][a-záéíóú]{3})/).map((s, i) => (i ? <Fragment>/<wbr />{s}</Fragment> : s))}</h1>
+        <p class="t-lead">{d.resumen}</p>
+        {d.materiales.length > 0 && <p class="label">{d.materiales.map((m) => materialNombre[m]).join(' · ')}</p>}
+        <div class="head-actions">
+          <a class="btn quote" href={cotizarUrl(p)}>Solicitar cotización</a>
+          <a class="btn btn--ghost" href={pdfPagina(d.paginas[0])} target="_blank" rel="noopener">Ver en el catálogo PDF, pág. {d.paginas[0]}</a>
+        </div>
+      </div>
+
+      <section class="gallery" aria-label={`Fotografías: ${d.nombre}`} data-gallery>
+        <ul class="track" tabindex={imgs.length > 1 ? 0 : undefined} aria-label={imgs.length > 1 ? 'Desplácese para ver más fotografías' : undefined}>
+          {imgs.map((im, i) => (
+            <li class="slide" id={`foto-${i + 1}`} aria-label={imgs.length > 1 ? `${i + 1} de ${imgs.length}` : undefined}>
+              <Stage src={im.src} alt={im.alt} ratio="4 / 3" sizes="(min-width: 64em) 56vw, 100vw" eager={i === 0} />
+            </li>
+          ))}
+        </ul>
+        {imgs.length > 1 && (
+          <div class="gallery-bar">
+            <ol class="thumbs">
+              {imgs.map((im, i) => (
+                <li><button type="button" class="thumb-btn" data-to={i} aria-label={`Ver fotografía ${i + 1} de ${imgs.length}`} aria-current={i === 0 ? 'true' : undefined}>
+                  <Stage src={im.src} alt="" ratio="4 / 3" sizes="72px" widths={[240]} />
+                </button></li>
+              ))}
+            </ol>
+            <div class="steps">
+              <button type="button" class="step" data-step="-1" aria-label="Fotografía anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+              <span class="count label" aria-hidden="true"><span data-count>1</span> / {imgs.length}</span>
+              <button type="button" class="step" data-step="1" aria-label="Fotografía siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  </section>
+
+  <section class="about surface-mist section" data-surface="mist" aria-label="Descripción">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="wrap about-grid">
+      <div class="about-block" data-reveal>
+        <h2 class="t-subtitle">Descripción técnica</h2>
+        <p>{d.descripcion}</p>
+      </div>
+      <div class="about-block prose" data-reveal style="--i: 1">
+        <h2 class="t-subtitle">En la práctica</h2>
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  {ficha > 0 && (
+    <section class="spec surface-mineral section" data-surface="mineral" aria-labelledby="ficha-title">
+      <div class="wrap">
+        <h2 id="ficha-title" class="t-title spec-title" data-reveal>Ficha técnica</h2>
+        <div class="spec-grid">
+          {d.especificaciones && (
+            <div class="spec-block spec-block--data" data-reveal>
+              <h3 class="spec-h">Datos documentados</h3>
+              <dl class="data">{d.especificaciones.map((s) => <div><dt class="t-meta">{s.dato}</dt><dd>{s.valor}</dd></div>)}</dl>
+            </div>
+          )}
+          {d.beneficios && (
+            <div class="spec-block" data-reveal style="--i: 1">
+              <h3 class="spec-h">Beneficios</h3>
+              <ul class="ticks">{d.beneficios.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          )}
+          {d.indicaciones && (
+            <div class="spec-block" data-reveal style="--i: 2">
+              <h3 class="spec-h">{d.indicaciones.titulo}</h3>
+              <ul class="ticks">{d.indicaciones.items.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          )}
+          {d.componentes && (
+            <div class="spec-block" data-reveal style="--i: 3">
+              <h3 class="spec-h">Componentes del sistema</h3>
+              <ul class="ticks">{d.componentes.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          )}
+        </div>
+        <p class="t-meta source">Fuente: catálogo FIARIL 2026, {d.paginas.length > 1 ? `págs. ${d.paginas[0]}–${d.paginas.at(-1)}` : `pág. ${d.paginas[0]}`}. Las indicaciones son orientativas; la elección del implante corresponde al cirujano tratante.</p>
+      </div>
+    </section>
+  )}
+
+  {d.variantes && (
+    <section class="variants surface-mineral section" data-surface="mineral" aria-labelledby="var-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="var-title" class="t-title" data-reveal>{d.variantes.titulo}</h2>
+          {d.variantes.nota && <p class="t-lead" data-reveal style="--i: 1">{d.variantes.nota}</p>}
+        </div>
+        <ul class="variant-grid">
+          {d.variantes.items.map((v) => (
+            <li>
+              <figure class="variant">
+                <Stage src={v.src} alt={v.alt} ratio="4 / 3" sizes="(min-width: 64em) 22vw, (min-width: 40em) 30vw, 46vw" widths={[400, 700]} />
+                <figcaption class="label">{v.etiqueta}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <nav class="related surface-mist section" data-surface="mist" aria-labelledby="rel-title">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="related-head">
+        <h2 id="rel-title" class="t-subtitle">{hermanos.length ? `Más sistemas de ${fam.nombre.charAt(0).toLowerCase()}${fam.nombre.slice(1)}` : 'Siga explorando el catálogo'}</h2>
+        <a class="btn btn--ghost" href={hermanos.length ? `/catalogo/${fam.slug}/` : '/catalogo/#familias'}>{hermanos.length ? 'Ver la familia completa' : 'Ver las seis familias'}</a>
+      </div>
+      {hermanos.length > 0 && (
+        <ul class="rel-list">
+          {hermanos.slice(0, 4).map((o) => (
+            <li><a href={productoUrl(o)}>
+              <Stage src={o.data.imagenes[0].src} alt="" ratio="4 / 3" sizes="(min-width: 64em) 20vw, 40vw" widths={[400, 700]} />
+              <span class="rel-name">{o.data.nombre}</span>
+            </a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </nav>
+
+  <QuoteCTA
+    title="¿Necesita este sistema?"
+    text={`Solicite la cotización ${/^\S+s\s/.test(d.nombre) ? 'de los' : 'del'} ${d.nombre.charAt(0).toLowerCase()}${d.nombre.slice(1)}: el formulario llega con el sistema ya indicado. Puede consultar también configuración, medidas y disponibilidad.`}
+    quoteHref={cotizarUrl(p)}
+    quoteLabel="Solicitar cotización de este sistema"
+    whatsappText={`Hola, me interesa una cotización de: ${d.nombre} (catálogo FIARIL 2026).`}
+    secondary={{ href: `/catalogo/${fam.slug}/`, label: `Volver a ${fam.corto.toLowerCase()}` }}
+  />
+</Base>
+
+<script>
+  import { initReveals } from '../../../scripts/reveal';
+  initReveals();
+
+  // Gallery: native scroll-snap does the swiping; buttons and thumbnails only scroll the track.
+  const g = document.querySelector<HTMLElement>('[data-gallery]');
+  const track = g?.querySelector<HTMLElement>('.track');
+  const slides = [...(g?.querySelectorAll<HTMLElement>('.slide') ?? [])];
+  if (g && track && slides.length > 1) {
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('.thumb-btn')];
+    const count = g.querySelector<HTMLElement>('[data-count]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    const go = (i: number) => {
+      const n = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[n].offsetLeft - track.offsetLeft, behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    const mark = (i: number) => {
+      current = i; count.textContent = String(i + 1);
+      thumbs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) mark(slides.indexOf(e.target as HTMLElement));
+    }, { root: track, threshold: 0.6 });
+    slides.forEach((s) => io.observe(s));
+    thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.to))));
+    g.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(current + Number(b.dataset.step))));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(current + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
+  }
+</script>
+
+<style>
+  .sheet-head { padding-top: calc(var(--header-h) + var(--space-l)); padding-bottom: var(--space-xl); }
+  .head-grid { display: grid; gap: var(--space-l); }
+  @media (min-width: 64em) { .head-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); align-items: start; } }
+  .head-copy { display: grid; gap: var(--space-m); align-content: start; }
+  @media (min-width: 64em) { .head-copy { position: sticky; top: calc(var(--header-h) + var(--space-l)); padding-top: var(--space-l); } }
+  .head-copy .t-title { max-width: 18ch; }
+  .head-copy .t-lead { max-width: 44ch; }
+  .head-copy .label { margin: 0; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); }
+  .quote { --color-primary: var(--signal-red); border-color: var(--signal-red); }
+  @media (hover: hover) and (pointer: fine) { .quote:hover { color: var(--signal-red); } }
+
+  .gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-s); min-width: 0; }
+  .track { display: flex; list-style: none; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--radius); }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { outline-offset: 2px; }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; }
+  .slide :global(.stage) { --stage-bg: var(--white); --stage-pad: 2%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .slide:first-child :global(.stage) { animation: unmask 1000ms var(--ease-out) both; }
+    @keyframes unmask { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+  }
+  .gallery-bar { display: flex; gap: var(--space-s); align-items: center; justify-content: space-between; }
+  .thumbs { display: flex; gap: var(--space-xs); list-style: none; margin: 0; padding: 2px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  .thumb-btn { display: block; width: 72px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius); opacity: 0.6; outline-offset: 2px; transition: opacity var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out); }
+  .thumb-btn :global(.stage) { --stage-bg: var(--white); }
+  .thumb-btn[aria-current='true'] { opacity: 1; box-shadow: 0 0 0 2px var(--color-accent); }
+  @media (hover: hover) and (pointer: fine) { .thumb-btn:hover { opacity: 1; } }
+  .steps { display: flex; align-items: center; gap: var(--space-2xs); flex: none; }
+  .count { min-width: 4.5ch; text-align: center; color: var(--color-text); }
+  .step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: var(--border-width) solid var(--color-border-control); background: transparent; color: var(--color-text); cursor: pointer; touch-action: manipulation; transition: border-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out); }
+  .step:active { transform: scale(var(--press-scale)); }
+  @media (hover: hover) and (pointer: fine) { .step:hover { border-color: var(--color-text); } }
+  .step svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  @media (max-width: 39.99em) { .thumbs { display: none; } .gallery-bar { justify-content: flex-end; } }
+
+  .about { padding-top: 0; }
+  .about .ruler { margin-bottom: var(--space-xl); }
+  .about-grid { display: grid; gap: var(--space-l); }
+  @media (min-width: 64em) { .about-grid { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); } }
+  .about-block { display: grid; gap: var(--space-s); align-content: start; }
+  .about-block h2 { margin-bottom: var(--space-xs); }
+  .about-block p { margin: 0; }
+  .prose :global(p + p) { margin-top: var(--space-s); color: var(--color-text-muted); }
+
+  .spec-title { margin-bottom: var(--space-l); }
+  .spec-grid { display: grid; gap: var(--space-l) var(--gutter); }
+  @media (min-width: 48em) { .spec-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 80em) { .spec-grid { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .spec-block { display: grid; gap: var(--space-s); align-content: start; padding-top: var(--space-s); border-top: var(--border-width) solid var(--color-text); }
+  .spec-h { font-size: var(--type-meta); font-weight: var(--weight-heading); letter-spacing: 0.005em; margin: 0; color: var(--color-accent); }
+  .data { margin: 0; }
+  .data div { display: grid; gap: 0.1em; padding-block: var(--space-xs); border-bottom: var(--border-width) solid var(--color-border); }
+  .data div:first-child { padding-top: 0; }
+  .data dd { margin: 0; font-weight: var(--weight-heading); font-variant-numeric: tabular-nums; }
+  .ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-xs); }
+  .ticks li { display: flex; gap: 0.75em; align-items: baseline; line-height: 1.45; }
+  .ticks li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); transform: translateY(-2px); }
+  .source { margin-top: var(--space-l); font-weight: var(--weight-body); max-width: 70ch; }
+
+  .variants { padding-top: 0; }
+  .variant-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m) var(--space-s); }
+  @media (min-width: 40em) { .variant-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64em) { .variant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-l) var(--gutter); } }
+  .variant { margin: 0; display: grid; gap: var(--space-xs); }
+  .variant :global(.stage) { --stage-bg: var(--white); }
+  .variant figcaption { color: var(--color-text); }
+
+  .related { padding-top: 0; }
+  .related .ruler { margin-bottom: var(--space-l); }
+  .related-head { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); align-items: center; justify-content: space-between; margin-bottom: var(--space-m); }
+  .related-head h2 { margin: 0; }
+  .rel-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m) var(--gutter); }
+  @media (min-width: 64em) { .rel-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .rel-list a { display: grid; gap: var(--space-xs); text-decoration: none; }
+  .rel-list a :global(.stage) { --stage-bg: var(--white); }
+  .rel-name { font-weight: var(--weight-heading); line-height: 1.3; }
+  @media (hover: hover) and (pointer: fine) {
+    .rel-list a :global(img) { transition: transform 700ms var(--ease-out); }
+    .rel-list a:hover :global(img) { transform: scale(1.04); }
+    .rel-list a:hover .rel-name { text-decoration: underline; }
+  }
+</style>

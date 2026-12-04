@@ -12,7 +12,8 @@ interface Props { overlay?: boolean }
 const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
 
-const links = [
+const links: { href: string; label: string; id?: string }[] = [
+  { href: '/catalogo/', label: 'Catálogo' },
   { href: '/#especialidades', label: 'Especialidades', id: 'especialidades' },
   { href: '/#tecnologia', label: 'Tecnología', id: 'tecnologia' },
   { href: '/#acompanamiento', label: 'Acompañamiento', id: 'acompanamiento' },
@@ -21,6 +22,7 @@ const menu = [
   { href: '/#nosotros', label: 'Nosotros' },
   ...links,
   { href: '/bolsa-de-trabajo/', label: 'Bolsa de trabajo' },
+  { href: '/contacto/', label: 'Contacto' },
 ];
 ---
 <header class="site-header" data-overlay={overlay ? '' : undefined} data-state={overlay ? 'top' : 'bar'} data-tone="ink">
@@ -30,7 +32,7 @@ const menu = [
       <span class="chip"><Image src={isotype} alt="" height={30} densities={[1, 2]} loading="eager" /></span>
     </a>
     <nav class="nav" aria-label="Principal">
-      <ul>{links.map((l) => <li><a href={l.href} data-section={l.id}>{l.label}</a></li>)}</ul>
+      <ul>{links.map((l) => <li><a href={l.href} data-section={l.id} aria-current={!l.id && path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>)}</ul>
     </nav>
     <a class="cta" href="/cotizacion/" aria-current={path.startsWith('/cotizacion') ? 'page' : undefined}>Solicitar cotización</a>
     <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="site-menu">Menú</button>
@@ -42,7 +44,7 @@ const menu = [
       <button class="menu-close" type="button">Cerrar</button>
     </div>
     <nav aria-label="Menú móvil">
-      <ul>{menu.map((l) => <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>)}</ul>
+      <ul>{menu.map((l) => <li><a href={l.href} aria-current={path === l.href || (l.href === '/catalogo/' && path.startsWith(l.href)) ? 'page' : undefined}>{l.label}</a></li>)}</ul>
     </nav>
     <a class="btn sheet-cta" href="/cotizacion/">Solicitar cotización</a>
   </dialog>
@@ -91,8 +93,8 @@ const menu = [
     content: ''; position: absolute; left: -0.7em; top: 50%; width: 5px; height: 5px; margin-top: -2.5px;
     border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform var(--dur-ui) var(--ease-out);
   }
-  .nav a[aria-current='true'] { color: inherit; }
-  .nav a[aria-current='true']::before { transform: scale(1); }
+  .nav a:is([aria-current='true'], [aria-current='page']) { color: inherit; }
+  .nav a:is([aria-current='true'], [aria-current='page'])::before { transform: scale(1); }
   @media (hover: hover) and (pointer: fine) { .nav a:hover { color: inherit; } }
 
   .cta {
@@ -136,7 +138,7 @@ const menu = [
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] { animation: sheet-in var(--dur-panel) var(--ease-drawer) both; }
     .sheet[open] li { animation: sheet-in var(--dur-panel) var(--ease-out) both; animation-delay: calc(60ms + var(--n, 0) * 35ms); }
-    .sheet li:nth-child(2) { --n: 1; } .sheet li:nth-child(3) { --n: 2; } .sheet li:nth-child(4) { --n: 3; } .sheet li:nth-child(5) { --n: 4; }
+    .sheet li:nth-child(2) { --n: 1; } .sheet li:nth-child(3) { --n: 2; } .sheet li:nth-child(4) { --n: 3; } .sheet li:nth-child(5) { --n: 4; } .sheet li:nth-child(6) { --n: 5; }
     @keyframes sheet-in { from { opacity: 0; transform: translateY(-10px); } }
   }
 </style>
