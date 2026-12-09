@@ -12,6 +12,7 @@ import kneeXray from '../assets/imaging/knee-lateral.jpg';
 import careImg from '../assets/acompanamiento/equipo-quirurgico.jpg';
 import { familias } from '../content/catalogo/familias';
 import { productos, productoUrl } from '../content/catalogo/catalogo';
+import logo from '../assets/logo-fiaril-full.png';
 
 const todos = await productos();
 // the 3D story: one system per family that has a body worth turning, each next to its real photograph
@@ -20,8 +21,13 @@ const historia = [
   { id: 'placas-lcp-titanio', model: 'lcp', texto: 'Placas de compresión con bloqueo angular en Ti‑6Al‑4V: los tornillos se fijan a la placa y forman una estructura estable.' },
   { id: 'hemiartroplastia-cadera-thompson-lazcano', model: 'thompson', texto: 'Prótesis parcial de cadera en acero inoxidable: vástago y cabeza femoral en una sola pieza.' },
 ].map((h) => { const p = todos.find((x) => x.id === h.id)!; return { ...h, p }; });
+// Organization: only the data FIARIL authorised (2026-12-09): name, url and the official logo (the header's crop).
+const organizacion = {
+  '@context': 'https://schema.org', '@type': 'Organization',
+  name: 'FIARIL Orthopedics', url: 'https://fiarilorthopedics.com.mx/', logo: new URL(logo.src, Astro.site).href,
+};
 ---
-<Base title="FIARIL Orthopedics · La precisión lo cambia todo." overlay>
+<Base title="FIARIL Orthopedics · La precisión lo cambia todo." overlay jsonLd={organizacion}>
   <!-- ============ ACT I · LIGHT ============ -->
   <section class="hero" data-surface="mineral" aria-labelledby="hero-title">
     <canvas class="hero-field" aria-hidden="true"></canvas>

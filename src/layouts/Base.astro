@@ -21,8 +21,10 @@ interface Props {
   /** Page-specific Open Graph image (cropped to 1200 × 630). Defaults to /og.png. */
   image?: ImageMetadata;
   imageAlt?: string;
-  /** Structured data, emitted only when INDEXABLE. */
+  /** Structured data, emitted only when the page is indexable. */
   jsonLd?: object | object[];
+  /** Keep this page out of search results (Lab, 404): noindex, no canonical, og:url or JSON-LD. */
+  noindex?: boolean;
 }
 const {
   title,
@@ -32,7 +34,9 @@ const {
   image,
   imageAlt = 'FIARIL Orthopedics. La precisión lo cambia todo.',
   jsonLd,
+  noindex = false,
 } = Astro.props;
+const indexable = INDEXABLE && !noindex;
 const og = image
   ? new URL((await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 })).src, Astro.site)
   : new URL('/og.png', Astro.site);
@@ -46,7 +50,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f7f7" />
-    {INDEXABLE ? <link rel="canonical" href={canonical.href} /> : <meta name="robots" content="noindex" />}
+    {indexable ? <link rel="canonical" href={canonical.href} /> : <meta name="robots" content="noindex" />}
     <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -59,10 +63,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={og.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    {INDEXABLE && <meta property="og:url" content={canonical.href} />}
+    {indexable && <meta property="og:url" content={canonical.href} />}
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    {INDEXABLE && jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {indexable && jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>

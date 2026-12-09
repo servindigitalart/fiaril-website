@@ -1,29 +1,26 @@
-// Run: node tests/domain-gate.test.ts  (Node ≥ 22.18 strips TypeScript types natively)
+// Run: node tests/domain-gate.test.ts
+// The temporary domain gate (D-023) was removed at launch (commit f629d06). This guards the official domain
+// against it coming back: a gate or a maintenance page would rewrite every page AND /api/enviar on
+// fiarilorthopedics.com.mx, so no quote request could arrive. See docs/seo/02-technical-audit.md (T-01).
 import assert from 'node:assert/strict';
-import { gate } from '../netlify/edge-functions/domain-gate.ts';
+import fs from 'node:fs';
 
-const target = (u: string) => gate(new URL(u))?.href;
+const root = new URL('../', import.meta.url);
+const exists = (p: string) => fs.existsSync(new URL(p, root));
+const read = (p: string) => fs.readFileSync(new URL(p, root), 'utf8');
 
-// development hosts pass through untouched
-for (const u of [
-  'https://fiaril-orthopedics.netlify.app/',
-  'https://fiaril-orthopedics.netlify.app/lab/f03-living-anatomy/',
-  'https://deploy-preview-3--fiaril-orthopedics.netlify.app/lab/',
-  'http://localhost:8888/lab/',
-]) assert.equal(target(u), undefined, u);
-
-// official hosts: every page and asset outside /maintenance/ is rewritten to it
-for (const host of ['fiarilorthopedics.com.mx', 'www.fiarilorthopedics.com.mx', 'alias.example.com']) {
-  for (const p of ['/', '/lab/', '/lab/f01-dot-field/', '/_astro/stage.js', '/favicon.ico', '/maintenance', '/no-existe?x=1']) {
-    assert.equal(target(`https://${host}${p}`), `https://${host}/maintenance/`, host + p);
-  }
-  // the page itself and its assets are served (no loop)
-  for (const p of ['/maintenance/', '/maintenance/logo.webp', '/maintenance/manrope-latin.woff2']) {
-    assert.equal(target(`https://${host}${p}`), undefined, host + p);
+assert.ok(!exists('netlify/edge-functions/domain-gate.ts'), 'the domain gate must not come back');
+assert.ok(!exists('src/pages/maintenance.astro'), 'no maintenance page'); // public/maintenance/ assets are inert leftovers
+if (exists('netlify/edge-functions')) {
+  for (const f of fs.readdirSync(new URL('netlify/edge-functions/', root))) {
+    assert.ok(!/maintenance|rewrite\(/.test(read(`netlify/edge-functions/${f}`)), `edge function ${f} must not rewrite to a maintenance page`);
   }
 }
+assert.ok(!/maintenance/.test(read('netlify.toml')), 'netlify.toml must not redirect to a maintenance page');
+assert.match(read('astro.config.mjs'), /site:\s*'https:\/\/fiarilorthopedics\.com\.mx'/, 'site is the official domain');
+assert.match(read('src/layouts/Base.astro'), /const INDEXABLE = true;/, 'the site is indexable');
+// the form endpoint stays where the pages post to
+assert.match(read('netlify/functions/enviar.ts'), /path: '\/api\/enviar'/);
+assert.match(read('src/scripts/forms.ts'), /const ENDPOINT = '\/api\/enviar';/);
 
-// a lookalike host must not count as Netlify
-assert.equal(target('https://evilnetlify.app/lab/'), 'https://evilnetlify.app/maintenance/');
-
-console.log('domain-gate: all checks passed');
+console.log('domain-gate: all checks passed (no gate, official domain, indexable)');
