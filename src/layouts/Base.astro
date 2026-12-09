@@ -8,9 +8,8 @@ import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-norma
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
-// Pre-launch (D-008, D-036): one switch. While false the site is noindex and emits no canonical or
-// JSON-LD; set true when the official domain goes live (and confirm `site` in astro.config.mjs).
-const INDEXABLE = false;
+// Official launch: FIARIL approved the complete site content and the production domain.
+const INDEXABLE = true;
 
 interface Props {
   title: string;
