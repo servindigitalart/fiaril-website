@@ -56,11 +56,11 @@ No es una clínica, un hospital, una tienda de instrumental ni una farmacéutica
 
 ## Capabilities and Constraints
 
-- Arquitectura del sitio [C]: Inicio · Especialidades · Acompañamiento técnico · Nosotros · Contacto · Privacidad. *Recursos* permanece oculto hasta que haya documentos reales. El *Lab* (`/lab/`) se conserva con `noindex` y se enlaza desde el footer.
+- Arquitectura del sitio [C]: Inicio · Especialidades · Acompañamiento técnico · Nosotros · Contacto · Privacidad. *Recursos* permanece oculto hasta que haya documentos reales. El *Lab* (`/lab/`) se conserva con `noindex` (D-075) y no se enlaza desde el sitio comercial.
 - Contacto por formulario: Resend + Netlify Functions (D-072) [C], con destinatarios por formulario confirmados (`docs/17-correo-resend.md`). Página `/contacto/` [C]. Remitente (`MAIL_FROM`) y verificación del dominio: [P]. Teléfono, WhatsApp y correo público general: [P].
 - El catálogo crece desde Astro Content Collections [C]. Productos y familias: Catálogo FIARIL 2026, 21 sistemas en 6 familias [C] (D-057; correcciones en `docs/catalog-research.md`). Fabricantes: [P], no se publican. Una familia sin productos nunca se muestra vacía.
 - Sitio estático; sin e-commerce, cuentas de usuario ni precios [C].
-- `noindex` global hasta el lanzamiento (DECISIONS D-008).
+- Sitio indexable desde el lanzamiento en el dominio oficial; `noindex` solo en `/lab/` y la 404, sitemap y `robots.txt` (DECISIONS D-075, `docs/seo/`).
 - Los datos corporativos que aparecían en un benchmark de terceros (razón social, ciudad, experiencia en licitaciones) **se descartan**: no se usan ni como hipótesis (DECISIONS D-016).
 
 ## Brand Commitments

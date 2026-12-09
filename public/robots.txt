@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fiarilorthopedics.com.mx/sitemap-index.xml
