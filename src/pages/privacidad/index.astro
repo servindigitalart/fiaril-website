@@ -1,6 +1,6 @@
 ---
 // Aviso de privacidad integral (D-074). Written against the site's REAL behaviour (fields of the four forms in
-// src/forms/definiciones.ts, the Resend + Netlify Function flow, no cookies, no analytics) and the LFPDPPP
+// src/forms/definiciones.ts, the Resend + Netlify Function flow, GA4 only after cookie consent, D-076) and the LFPDPPP
 // published in the DOF on 20 March 2025 (verified on diputados.gob.mx, last reform DOF 14 Nov 2025).
 // Points pending confirmation by FIARIL or its counsel are marked .pending and listed in docs/18-legal.md.
 // Prepared for legal review; it is not a legal opinion.
@@ -16,7 +16,7 @@ const sections = [
   { id: 'cotizaciones', title: 'Solicitudes de cotización' },
   { id: 'contacto', title: 'Mensajes de contacto' },
   { id: 'candidaturas', title: 'Candidaturas y CV' },
-  { id: 'proveedores', title: 'Proveedores de alojamiento y correo' },
+  { id: 'proveedores', title: 'Proveedores de alojamiento, correo y medición' },
   { id: 'transferencias', title: 'Transferencias' },
   { id: 'seguridad', title: 'Medidas de protección' },
   { id: 'conservacion', title: 'Conservación y eliminación' },
@@ -45,7 +45,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
 
   <section class="clause" id="datos">
     <h2><span class="n">{n('datos')}</span>Datos que recabamos</h2>
-    <p>Solo recabamos los datos que usted escribe en los formularios del sitio. No pedimos datos financieros ni patrimoniales, ni datos personales sensibles.</p>
+    <p>En los formularios del sitio solo recabamos los datos que usted escribe en ellos. No pedimos datos financieros ni patrimoniales, ni datos personales sensibles.</p>
     <table class="data">
       <thead><tr><th scope="col">Formulario</th><th scope="col">Datos que solicita</th></tr></thead>
       <tbody>
@@ -57,6 +57,18 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
     </table>
     <p>Cuando usted envía un formulario, el sitio también registra la fecha y la hora del envío y le asigna un folio. Para proteger los formularios contra envíos automatizados, el servidor usa de forma transitoria la dirección IP de la conexión para limitar el número de envíos; esa dirección no se incluye en el correo que recibimos ni se guarda en una base de datos del sitio.</p>
     <p>No recabamos datos personales de fuentes distintas a usted a través de este sitio.</p>
+    <h3>Datos de navegación, solo si acepta las cookies de analítica</h3>
+    <p>Si usted acepta las cookies de analítica (sección {n('cookies')}), Google Analytics 4 puede recopilar, mientras navega por el sitio:</p>
+    <ul>
+      <li>Las páginas que consulta.</li>
+      <li>Interacciones generales con el sitio, como el desplazamiento por la página, la descarga del catálogo y el envío exitoso de un formulario (solo el tipo de formulario).</li>
+      <li>La fecha y la hora de sus visitas.</li>
+      <li>La procedencia general de la visita, por ejemplo, un buscador, otro sitio o un acceso directo.</li>
+      <li>El tipo de dispositivo, el navegador y el sistema operativo.</li>
+      <li>Su ubicación geográfica aproximada, deducida de la conexión.</li>
+      <li>Identificadores en línea asociados a las cookies de analítica.</li>
+    </ul>
+    <p>El sitio <strong>no envía a Google</strong> nombres, correos electrónicos, teléfonos, mensajes, archivos, folios ni ningún otro contenido de los formularios. Para ello, el sitio solo comunica a Google el tipo de formulario enviado y elimina de las direcciones que reporta cualquier parámetro distinto de los del propio catálogo y de las campañas. Si no acepta estas cookies, no se carga Google Analytics y no se recopila ninguno de estos datos.</p>
   </section>
 
   <section class="clause" id="sensibles">
@@ -75,7 +87,14 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
       <li>Atender las solicitudes de ejercicio de derechos ARCO, de revocación del consentimiento y de limitación del uso o divulgación de sus datos.</li>
       <li>Proteger el sitio y sus formularios frente a envíos automatizados o abusivos.</li>
     </ul>
-    <p><strong>Finalidades secundarias.</strong> Hoy no tratamos sus datos para finalidades distintas a las anteriores: no los usamos con fines de mercadotecnia, publicidad o prospección comercial, ni para elaborar perfiles. Si en el futuro quisiéramos hacerlo, actualizaremos este aviso y le pediremos su consentimiento antes de usar sus datos para una finalidad nueva.</p>
+    <p><strong>Finalidades secundarias.</strong> Solo si usted acepta las cookies de analítica, usamos los datos de navegación de la sección {n('datos')} para:</p>
+    <ul>
+      <li>Conocer el número de visitas y las páginas consultadas.</li>
+      <li>Identificar los canales generales por los que llegan los visitantes.</li>
+      <li>Analizar la interacción con el catálogo y los contenidos.</li>
+      <li>Evaluar y mejorar la estructura, el funcionamiento y el contenido del sitio.</li>
+    </ul>
+    <p>Estas finalidades son <strong>opcionales</strong>: puede rechazarlas o retirar su aceptación en cualquier momento, y eso no condiciona el uso del sitio ni el envío de los formularios. Los datos que escribe en los formularios no se usan para ellas. No usamos sus datos con fines de mercadotecnia, publicidad o prospección comercial, ni para elaborar perfiles. Si en el futuro quisiéramos hacerlo, actualizaremos este aviso y le pediremos su consentimiento antes de usar sus datos para una finalidad nueva.</p>
   </section>
 
   <section class="clause" id="cotizaciones">
@@ -98,7 +117,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
   </section>
 
   <section class="clause" id="proveedores">
-    <h2><span class="n">{n('proveedores')}</span>Proveedores de alojamiento y correo</h2>
+    <h2><span class="n">{n('proveedores')}</span>Proveedores de alojamiento, correo y medición</h2>
     <p>Para operar el sitio y hacer llegar sus solicitudes, FIARIL se apoya en proveedores tecnológicos que tratan los datos <strong>por cuenta de FIARIL y siguiendo sus instrucciones</strong> (encargados, en los términos de la Ley y su Reglamento). No son terceros que reciban sus datos para fines propios:</p>
     <table class="data">
       <thead><tr><th scope="col">Proveedor</th><th scope="col">Servicio</th><th scope="col">Ubicación</th></tr></thead>
@@ -106,8 +125,10 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
         <tr><th scope="row">Netlify, Inc.</th><td data-h="Servicio">Alojamiento del sitio y ejecución de la función del servidor que valida los formularios y solicita el envío del correo.</td><td data-h="Ubicación">Estados Unidos</td></tr>
         <tr><th scope="row">Resend</th><td data-h="Servicio">Envío del correo electrónico que contiene su solicitud. Según su documentación, conserva el contenido y los registros de los correos enviados durante 30 días.</td><td data-h="Ubicación">Estados Unidos</td></tr>
         <tr><th scope="row">Google (Google Workspace)</th><td data-h="Servicio">Buzones de correo corporativo de FIARIL en los que se reciben las solicitudes.</td><td data-h="Ubicación">Según la infraestructura de Google</td></tr>
+        <tr><th scope="row">Google LLC (Google Analytics 4)</th><td data-h="Servicio">Medición estadística del uso del sitio, <strong>solo si usted acepta las cookies de analítica</strong>. Es un servicio distinto de Google Workspace: no recibe los datos de los formularios ni el contenido de los correos.</td><td data-h="Ubicación">Según la infraestructura de Google</td></tr>
       </tbody>
     </table>
+    <p class="callout pending">Pendiente de confirmación por FIARIL o su abogado: los términos de tratamiento de datos aceptados en la cuenta de Google Analytics y, con ellos, si Google actúa como encargado de FIARIL en este servicio.</p>
     <p>Estos proveedores pueden registrar datos técnicos de la conexión, como la dirección IP, para prestar y proteger su servicio, conforme a sus propias políticas.</p>
   </section>
 
@@ -178,6 +199,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
 
   <section class="clause" id="revocacion">
     <h2><span class="n">{n('revocacion')}</span>Revocación del consentimiento</h2>
+    <p>Puede retirar su aceptación de las cookies de analítica en cualquier momento, sin trámite, desde «Configurar cookies» (sección {n('cookies')}).</p>
     <p>Puede revocar en cualquier momento el consentimiento que nos haya otorgado para el tratamiento de sus datos, por los mismos medios y con los mismos requisitos y plazos de la sección {n('procedimiento')}. Tenga en cuenta que no siempre podremos atender su revocación de forma inmediata cuando alguna obligación legal nos exija seguir tratando sus datos, y que revocarlo puede impedirnos continuar con su solicitud o con el proceso de selección.</p>
   </section>
 
@@ -189,8 +211,20 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
 
   <section class="clause" id="cookies">
     <h2><span class="n">{n('cookies')}</span>Cookies y tecnologías similares</h2>
-    <p>Este sitio <strong>no utiliza cookies</strong>, balizas web ni otras tecnologías de rastreo, propias o de terceros, y no incluye herramientas de analítica ni de publicidad. Tampoco guarda información en el almacenamiento local de su navegador. Las tipografías y los recursos del sitio se sirven desde el propio sitio, sin llamadas a servicios externos.</p>
-    <p>Si en el futuro incorporamos alguna de estas tecnologías, actualizaremos este aviso para informarle qué datos se obtienen y cómo desactivarlas.</p>
+    <p>Las cookies son pequeños archivos que el sitio guarda en su navegador. Este sitio usa dos tipos:</p>
+    <table class="data">
+      <thead><tr><th scope="col">Tipo</th><th scope="col">Cookies</th><th scope="col">Para qué</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Necesarias (siempre activas)</th><td data-h="Cookies"><code>fiaril_consent</code>, propia, 6 meses</td><td data-h="Para qué">Recordar su decisión sobre las cookies de analítica para no volver a preguntarle en cada página. Solo guarda esa decisión y la versión de este aviso; no contiene datos personales.</td></tr>
+        <tr><th scope="row">Analítica (solo con su aceptación)</th><td data-h="Cookies"><code>_ga</code> y <code>_ga_BFECWFP7KC</code>, de Google Analytics 4, guardadas en el dominio del sitio</td><td data-h="Para qué">Distinguir visitas y sesiones de forma estadística para las finalidades secundarias de la sección {n('finalidades')}. Pueden recopilar los datos técnicos descritos en la sección {n('datos')}: páginas consultadas, interacciones generales, fecha y hora, procedencia, dispositivo, navegador y sistema operativo, ubicación aproximada e identificadores en línea.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Su decisión.</strong> Al entrar al sitio le preguntamos si acepta las cookies de analítica. Mientras no las acepte, el sitio no carga Google Analytics ni crea esas cookies. Si las rechaza, no se cargan. Puede cambiar o retirar su decisión cuando quiera desde «Configurar cookies», al pie de cada página o aquí:</p>
+    <p><button type="button" class="btn btn--ghost" data-consent-open hidden>Configurar cookies</button></p>
+    <p>Si retira su aceptación, el sitio deja de enviar datos a Google Analytics y borra las cookies <code>_ga</code> que haya creado en su navegador. Los datos enviados antes de retirarla permanecen en Google Analytics durante el plazo de conservación configurado en la cuenta.</p>
+    <p><strong>Medidas configuradas.</strong> Google Analytics funciona sin Google Signals, sin vinculación con servicios de publicidad y sin identificadores de usuario propios. El sitio no le envía el contenido de los formularios y elimina de las direcciones que reporta los parámetros que no sean del catálogo o de campañas. Estas medidas reducen, pero no eliminan por completo, la posibilidad de que Google trate datos que permitan identificarle, como los identificadores en línea de sus cookies.</p>
+    <p><strong>Desde su navegador.</strong> También puede bloquear o eliminar las cookies desde la configuración de su navegador, normalmente en «Privacidad» o «Cookies y datos de sitios». Si elimina la cookie <code>fiaril_consent</code>, el sitio volverá a preguntarle.</p>
+    <p>Las tipografías y los demás recursos del sitio se sirven desde el propio sitio. La única llamada a un servicio externo es la de Google Analytics, y solo después de su aceptación.</p>
   </section>
 
   <section class="clause" id="cambios">

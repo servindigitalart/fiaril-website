@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/forms.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ConsentManager from '../components/ConsentManager.astro';
 // same hashed file the @fontsource CSS points to (Vite dedupes it): preloading it removes the font-swap layout shift
 import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
@@ -41,6 +42,8 @@ const og = image
   ? new URL((await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 })).src, Astro.site)
   : new URL('/og.png', Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// the Lab is internal: no cookie banner and no analytics there (consent.ts also refuses /lab/ at runtime)
+const lab = Astro.url.pathname.startsWith('/lab/');
 ---
 <!doctype html>
 <html lang="es">
@@ -74,6 +77,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <SiteHeader overlay={overlay} />
     <main id="contenido" class:list={[{ padded: !overlay && !flush }]} tabindex="-1"><slot /></main>
     <SiteFooter />
+    {!lab && <ConsentManager />}
   </body>
 </html>
 

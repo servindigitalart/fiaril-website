@@ -10,6 +10,6 @@ export const EMPRESA = {
 };
 
 /** Date of the current version of both legal texts (ISO). Change it whenever either text changes. */
-export const ACTUALIZACION = '2026-12-03';
+export const ACTUALIZACION = '2026-12-11';
 export const fechaLarga = (iso: string) =>
   new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
