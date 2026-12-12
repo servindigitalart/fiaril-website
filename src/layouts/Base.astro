@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/forms.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ConsentManager from '../components/ConsentManager.astro';
 // same hashed file the @fontsource CSS points to (Vite dedupes it): preloading it removes the font-swap layout shift
 import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
@@ -41,6 +42,11 @@ const og = image
   ? new URL((await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 })).src, Astro.site)
   : new URL('/og.png', Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// the Lab is internal: no cookie banner and no analytics there (consent.ts also refuses /lab/ at runtime)
+const lab = Astro.url.pathname.startsWith('/lab/');
+// the 404 answers any path, including one carrying personal data (e.g. a mistyped link with an e-mail): Analytics
+// gets /404/ instead, and the page sends only its origin as referrer to the next page
+const notFound = noindex && !lab;
 ---
 <!doctype html>
 <html lang="es">
@@ -66,11 +72,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {indexable && <meta property="og:url" content={canonical.href} />}
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {notFound && <meta name="referrer" content="origin" />}
     {indexable && jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    {!lab && <ConsentManager gaPath={notFound ? '/404/' : undefined} />}
     <SiteHeader overlay={overlay} />
     <main id="contenido" class:list={[{ padded: !overlay && !flush }]} tabindex="-1"><slot /></main>
     <SiteFooter />

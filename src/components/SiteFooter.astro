@@ -55,7 +55,7 @@ const ORBITS: [number, number, number][] = [[288, 92, -9], [246, 120, 14], [206,
           <li><a href="/contacto/">Contacto</a></li>
         </ul>
       </nav>
-      <p class="legal"><a href="/privacidad/">Aviso de privacidad</a><a href="/terminos/">Términos y condiciones</a><span class="t-meta">© {year} FIARIL Orthopedics</span></p>
+      <p class="legal"><a href="/privacidad/">Aviso de privacidad</a><a href="/terminos/">Términos y condiciones</a><button type="button" class="cookies" data-consent-open hidden>Configurar cookies</button><span class="t-meta">© {year} FIARIL Orthopedics</span></p>
     </div>
   </div>
 </footer>
@@ -191,8 +191,10 @@ const ORBITS: [number, number, number][] = [[288, 92, -9], [246, 120, 14], [206,
   .signature { font-size: var(--type-meta); font-weight: var(--weight-heading); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-accent); }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-m); }
   @media (min-width: 90em) { nav ul { justify-content: center; } }
-  :is(nav, .legal) a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-meta); font-weight: var(--weight-ui); color: var(--color-text-muted); text-decoration: none; transition: color var(--dur-hover) var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { :is(nav, .legal) a:hover { color: var(--color-text); } }
+  .cookies { padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; }
+  :is(nav, .legal) :is(a, .cookies) { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-meta); font-weight: var(--weight-ui); color: var(--color-text-muted); text-decoration: none; transition: color var(--dur-hover) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { :is(nav, .legal) :is(a, .cookies):hover { color: var(--color-text); } }
+  .legal .cookies[hidden] { display: none; } /* after the rule above: same specificity */
   .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-m); margin: 0; }
   .legal .t-meta { white-space: nowrap; }
 </style>

@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node tests/enviar.test.ts && node tests/domain-gate.test.ts && node tests/seo.test.ts"
+    "test": "node tests/enviar.test.ts && node tests/domain-gate.test.ts && node tests/seo.test.ts && node tests/consent.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
