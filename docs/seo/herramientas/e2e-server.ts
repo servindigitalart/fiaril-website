@@ -19,7 +19,7 @@ http.createServer(async (req, res) => {
     res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer())); return;
   }
   let p = path.join(REPO, 'dist', decodeURIComponent(url.pathname)); if (p.endsWith('/')) p += 'index.html';
-  if (!fs.existsSync(p)) { res.writeHead(404); res.end(); return; }
+  if (!fs.existsSync(p)) { res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(path.join(REPO, 'dist', '404.html')).pipe(res); return; } // as Netlify does
   const types: Record<string,string> = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.avif':'image/avif', '.jpg':'image/jpeg', '.png':'image/png', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.glb':'model/gltf-binary' };
   res.writeHead(200, { 'content-type': types[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
 }).listen(PORT, () => console.log('ready ' + PORT));

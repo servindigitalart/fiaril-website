@@ -1,10 +1,14 @@
 ---
 // Cookie banner and preferences (D-076). Shown until the visitor decides; accepting and rejecting weigh the same.
-// Non-modal: it never blocks the page or the forms. The preferences are a native <dialog> (focus trap, Esc).
+// Non-modal: it never blocks the page or the forms. First in the focus order (after the skip link), so keyboard
+// users meet it before the content it may cover. The preferences are a native <dialog> (focus trap, Esc).
 // Any [data-consent-open] button on the page (footer, privacy notice) reopens the preferences; they stay hidden
 // without JavaScript, where nothing is measured anyway. Not rendered in /lab/ (see Base.astro).
+// `gaPath` replaces the real path in what GA4 receives (the 404 page: its path is whatever was typed).
+interface Props { gaPath?: string }
+const { gaPath } = Astro.props;
 ---
-<section class="consent" data-consent-banner hidden aria-labelledby="consent-title">
+<section class="consent" data-consent-banner hidden data-ga-path={gaPath} aria-labelledby="consent-title">
   <div class="consent-text">
     <h2 id="consent-title" class="consent-title">Cookies de analítica</h2>
     <p>Con su permiso usamos Google Analytics para saber, de forma estadística, qué páginas se consultan y mejorar el sitio. No enviamos a Google los datos que escribe en los formularios. Puede cambiar su decisión cuando quiera. <a href="/privacidad/#cookies">Aviso de privacidad</a></p>
@@ -29,7 +33,7 @@
     <div class="consent-row">
       <div>
         <label class="consent-name" for="consent-analytics">Analítica (Google Analytics 4)</label>
-        <p class="t-meta" id="consent-analytics-h">Páginas consultadas, procedencia general de la visita, dispositivo y navegador, de forma estadística. Cookies <code>_ga</code> y <code>_ga_BFECWFP7KC</code>.</p>
+        <p class="t-meta" id="consent-analytics-h">Páginas consultadas, procedencia general de la visita, dispositivo y navegador, de forma estadística. Cookies <code>_ga</code> y <code>_ga_…</code>.</p>
       </div>
       <input class="consent-switch" type="checkbox" role="switch" id="consent-analytics" aria-describedby="consent-analytics-h" data-consent-analytics />
     </div>
@@ -42,7 +46,7 @@
 </dialog>
 
 <script>
-  import { apply, start, watchForms, type Choice } from '../scripts/consent.ts';
+  import { apply, start, watchForms, gaLoaded, formsDirty, type Choice } from '../scripts/consent.ts';
 
   // On form pages Vite bundles this with forms.ts in one module: this code must never throw into the forms.
   // Fail-safe: if anything here breaks, the banner stays hidden and nothing is measured.
@@ -50,11 +54,28 @@
     const banner = document.querySelector<HTMLElement>('[data-consent-banner]')!;
     const dialog = document.querySelector<HTMLDialogElement>('[data-consent-dialog]')!;
     const box = dialog.querySelector<HTMLInputElement>('[data-consent-analytics]')!;
-    let choice = start(window, document);
+    const path = banner.dataset.gaPath;
+    let choice = start(window, document, path);
     banner.hidden = choice !== null;
+    // while the banner shows, scrolling and keyboard focus keep fields above it (WCAG 2.4.11, focus not obscured)
+    const reserve = () => document.documentElement.style.setProperty('--consent-h', `${banner.offsetHeight + 16}px`);
+    if (!banner.hidden) { reserve(); addEventListener('resize', reserve, { passive: true }); }
+    // keyboard focus landing under the banner: scroll just enough to show it (fixed elements have no offsetParent)
+    document.addEventListener('focusin', (e) => {
+      const el = e.target as HTMLElement;
+      if (banner.hidden || banner.contains(el) || !el.offsetParent) return;
+      const over = el.getBoundingClientRect().bottom - banner.getBoundingClientRect().top + 16;
+      if (over > 16) scrollBy({ top: over, behavior: 'instant' });
+    });
     watchForms(document, window, MutationObserver);
 
-    const decide = (c: Choice) => { apply(window, document, c); choice = c; banner.hidden = true; };
+    const decide = (c: Choice) => {
+      const loaded = gaLoaded(window);
+      apply(window, document, c, path); choice = c; banner.hidden = true;
+      // a tag already running is only stopped for sure by leaving the page: reload, unless that loses typed data
+      // (then the opt-out flag holds this page and the next page never loads gtag.js)
+      if (c === 'denied' && loaded && !formsDirty(document)) location.reload();
+    };
     banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
       b.addEventListener('click', () => decide(b.dataset.consent as Choice)));
     document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((b) => {
@@ -68,6 +89,9 @@
 </script>
 
 <style>
+  /* while the banner shows: scrolling keeps fields above it, and the page's end (footer) can scroll past it */
+  :global(html:has([data-consent-banner]:not([hidden]))) { scroll-padding-bottom: var(--consent-h, 0px); }
+  :global(html:has([data-consent-banner]:not([hidden])) body) { padding-bottom: var(--consent-h, 0px); }
   .consent {
     position: fixed; inset: auto var(--space-s) var(--space-s); z-index: var(--z-toast);
     display: grid; gap: var(--space-s); max-width: 60rem; margin-inline: auto; padding: var(--space-m);

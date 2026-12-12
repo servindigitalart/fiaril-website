@@ -54,6 +54,22 @@ await run('1. sin decisión: banner visible, GA4 no carga, sin cookies', async (
   await s.ctx.close();
 });
 
+await run('1b. el banner no tapa el campo enfocado con teclado (WCAG 2.4.11)', async () => {
+  const s = await session(); await s.page.goto(PROD + '/contacto/');
+  const banner = await s.page.locator('[data-consent-banner]').boundingBox();
+  const hidden = [];
+  for (let i = 0; i < 40; i++) {
+    await s.page.keyboard.press('Tab');
+    const r = await s.page.evaluate(() => { const e = document.activeElement; if (e.closest('[data-consent-banner]') || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return { n: e.name || e.textContent.trim().slice(0, 25), bottom: b.bottom }; });
+    if (r && r.top >= banner.y) hidden.push(r.n); // entirely hidden (WCAG 2.4.11 AA); partly visible is allowed
+  }
+  assert.deepEqual(hidden, [], 'focused element entirely under the banner');
+  // the banner comes first in the tab order, right after the skip link
+  await s.page.goto(PROD + '/contacto/'); await s.page.keyboard.press('Tab'); await s.page.keyboard.press('Tab');
+  assert.ok(await s.page.evaluate(() => !!document.activeElement.closest('[data-consent-banner]')));
+  await s.ctx.close();
+});
+
 await run('2. rechazo: GA4 no carga, ni al recargar ni al navegar', async () => {
   const s = await session(); await s.page.goto(PROD + '/');
   await s.page.click('[data-consent="denied"]');
@@ -93,10 +109,12 @@ await run('4–5. centro de preferencias: teclado, Esc no guarda, retirar detien
   assert.ok(await s.page.evaluate(() => document.querySelector('[data-consent-dialog]').contains(document.activeElement)), 'focus moves into the dialog');
   await s.page.uncheck('[data-consent-analytics]'); await s.page.keyboard.press('Escape');
   assert.equal((await s.cookies()).fiaril_consent, 'v1.granted', 'Esc does not save');
-  await open.click(); await s.page.uncheck('[data-consent-analytics]'); await s.page.click('button[value="save"]');
+  await open.click(); await s.page.uncheck('[data-consent-analytics]');
+  await Promise.all([s.page.waitForEvent('load'), s.page.click('button[value="save"]')]); // clean form: the page reloads
   const c = await s.cookies();
   assert.equal(c.fiaril_consent, 'v1.denied'); assert.equal(c._ga, undefined); assert.equal(c._ga_BFECWFP7KC, undefined);
-  assert.equal(await s.page.evaluate((id) => window[`ga-disable-${id}`], ID), true);
+  assert.equal(await s.page.evaluate(() => typeof window.gtag), 'undefined', 'after the reload gtag.js is gone');
+  assert.equal(s.google.length, 1);
   await fill(s.page, 'form[data-form=contacto]', contacto); await send(s.page, 'form[data-form=contacto]');
   assert.ok(await s.page.isVisible('[data-sent]'), 'the form still works');
   assert.deepEqual(await s.events(), [], 'no event after withdrawal');
@@ -105,6 +123,32 @@ await run('4–5. centro de preferencias: teclado, Esc no guarda, retirar detien
   // and back on
   await open.click(); await s.page.check('[data-consent-analytics]'); await s.page.click('button[value="save"]'); await s.page.waitForTimeout(300);
   assert.equal(s.google.length, 2); assert.equal((await s.cookies()).fiaril_consent, 'v1.granted');
+  await s.ctx.close();
+});
+
+await run('3b. 404: la ruta tecleada no llega a Analytics; referrer solo origen', async () => {
+  const s = await session(); await grant(s);
+  await s.page.goto(PROD + '/contacto/ana.prueba@example.com/5512345678/?utm_source=5512345678'); await s.page.waitForTimeout(300);
+  assert.match(await s.page.title(), /no encontrada/);
+  const cfg = JSON.parse(await s.dl()).find((a) => a[0] === 'config');
+  assert.equal(cfg[2].page_location, PROD + '/404/');
+  await s.page.click('main a[href="/"]'); await s.page.waitForLoadState(); await s.page.waitForTimeout(300);
+  assert.equal(await s.page.evaluate(() => document.referrer), PROD + '/');
+  const all = await s.dl();
+  for (const bad of ['ana.prueba', 'example.com', '5512345678']) assert.ok(!all.includes(bad), `dataLayer contains "${bad}"`);
+  await s.ctx.close();
+});
+
+await run('5b. retirar con un formulario a medio llenar: no recarga ni pierde datos; deja de medir', async () => {
+  const s = await session(); await grant(s); await s.page.goto(PROD + '/contacto/'); await s.page.waitForTimeout(300);
+  await s.page.fill('form[data-form=contacto] [name=nombre]', 'Ana Prueba');
+  let reloaded = false; s.page.on('load', () => { reloaded = true; });
+  await s.page.click('footer [data-consent-open]'); await s.page.uncheck('[data-consent-analytics]'); await s.page.click('button[value="save"]');
+  await s.page.waitForTimeout(800);
+  assert.equal(reloaded, false); assert.equal(await s.page.inputValue('[name=nombre]'), 'Ana Prueba');
+  assert.equal(await s.page.evaluate((id) => window[`ga-disable-${id}`], ID), true);
+  await fill(s.page, 'form[data-form=contacto]', { ...contacto, nombre: 'Ana Prueba' }); await send(s.page, 'form[data-form=contacto]');
+  assert.deepEqual(await s.events(), []);
   await s.ctx.close();
 });
 

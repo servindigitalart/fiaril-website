@@ -61,14 +61,15 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
     <p>Si usted acepta las cookies de analítica (sección {n('cookies')}), Google Analytics 4 puede recopilar, mientras navega por el sitio:</p>
     <ul>
       <li>Las páginas que consulta.</li>
-      <li>Interacciones generales con el sitio, como el desplazamiento por la página, la descarga del catálogo y el envío exitoso de un formulario (solo el tipo de formulario).</li>
+      <li>Interacciones generales con el sitio que Google Analytics registra según su configuración, como el desplazamiento por la página, los clics en enlaces a otros sitios o la descarga del catálogo, y el envío exitoso de un formulario (solo el tipo de formulario).</li>
       <li>La fecha y la hora de sus visitas.</li>
       <li>La procedencia general de la visita, por ejemplo, un buscador, otro sitio o un acceso directo.</li>
-      <li>El tipo de dispositivo, el navegador y el sistema operativo.</li>
-      <li>Su ubicación geográfica aproximada, deducida de la conexión.</li>
+      <li>El tipo de dispositivo, el navegador, el sistema operativo, el idioma y la resolución de pantalla.</li>
+      <li>Su ubicación geográfica aproximada (ciudad, región y país), deducida de la dirección IP de su conexión.</li>
       <li>Identificadores en línea asociados a las cookies de analítica.</li>
     </ul>
-    <p>El sitio <strong>no envía a Google</strong> nombres, correos electrónicos, teléfonos, mensajes, archivos, folios ni ningún otro contenido de los formularios. Para ello, el sitio solo comunica a Google el tipo de formulario enviado y elimina de las direcciones que reporta cualquier parámetro distinto de los del propio catálogo y de las campañas. Si no acepta estas cookies, no se carga Google Analytics y no se recopila ninguno de estos datos.</p>
+    <p>Para funcionar, Google Analytics recibe la dirección IP de su conexión. Según Google, la usa para servicios básicos, como deducir la ubicación aproximada y detectar tráfico automatizado, no la asocia con los identificadores de las cookies y la descarta después de usarla.</p>
+    <p>El sitio <strong>no envía a Google</strong> nombres, correos electrónicos, teléfonos, mensajes, archivos, folios ni ningún otro contenido de los formularios. Para ello, el sitio solo comunica a Google el tipo de formulario enviado y, de las direcciones que reporta, elimina los parámetros que no pertenecen al catálogo y, en la página de error, la dirección escrita. Si no acepta estas cookies, no se carga Google Analytics y no se recopila ninguno de estos datos.</p>
   </section>
 
   <section class="clause" id="sensibles">
@@ -94,7 +95,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
       <li>Analizar la interacción con el catálogo y los contenidos.</li>
       <li>Evaluar y mejorar la estructura, el funcionamiento y el contenido del sitio.</li>
     </ul>
-    <p>Estas finalidades son <strong>opcionales</strong>: puede rechazarlas o retirar su aceptación en cualquier momento, y eso no condiciona el uso del sitio ni el envío de los formularios. Los datos que escribe en los formularios no se usan para ellas. No usamos sus datos con fines de mercadotecnia, publicidad o prospección comercial, ni para elaborar perfiles. Si en el futuro quisiéramos hacerlo, actualizaremos este aviso y le pediremos su consentimiento antes de usar sus datos para una finalidad nueva.</p>
+    <p>Estas finalidades son <strong>opcionales</strong>: puede rechazarlas en el aviso de cookies que aparece al entrar al sitio o retirar su aceptación en cualquier momento desde «Configurar cookies» (sección {n('cookies')}), y eso no condiciona el uso del sitio ni el envío de los formularios. Los datos que escribe en los formularios no se usan para ellas. No usamos sus datos con fines de mercadotecnia, publicidad o prospección comercial, ni para elaborar perfiles. Si en el futuro quisiéramos hacerlo, actualizaremos este aviso y le pediremos su consentimiento antes de usar sus datos para una finalidad nueva.</p>
   </section>
 
   <section class="clause" id="cotizaciones">
@@ -118,7 +119,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
 
   <section class="clause" id="proveedores">
     <h2><span class="n">{n('proveedores')}</span>Proveedores de alojamiento, correo y medición</h2>
-    <p>Para operar el sitio y hacer llegar sus solicitudes, FIARIL se apoya en proveedores tecnológicos que tratan los datos <strong>por cuenta de FIARIL y siguiendo sus instrucciones</strong> (encargados, en los términos de la Ley y su Reglamento). No son terceros que reciban sus datos para fines propios:</p>
+    <p>Para operar el sitio y hacer llegar sus solicitudes, FIARIL se apoya en proveedores tecnológicos. Netlify, Resend y Google Workspace tratan los datos <strong>por cuenta de FIARIL y siguiendo sus instrucciones</strong> (encargados, en los términos de la Ley y su Reglamento); no son terceros que reciban sus datos para fines propios. Google Analytics 4 solo interviene si usted acepta las cookies de analítica:</p>
     <table class="data">
       <thead><tr><th scope="col">Proveedor</th><th scope="col">Servicio</th><th scope="col">Ubicación</th></tr></thead>
       <tbody>
@@ -128,13 +129,14 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
         <tr><th scope="row">Google LLC (Google Analytics 4)</th><td data-h="Servicio">Medición estadística del uso del sitio, <strong>solo si usted acepta las cookies de analítica</strong>. Es un servicio distinto de Google Workspace: no recibe los datos de los formularios ni el contenido de los correos.</td><td data-h="Ubicación">Según la infraestructura de Google</td></tr>
       </tbody>
     </table>
-    <p class="callout pending">Pendiente de confirmación por FIARIL o su abogado: los términos de tratamiento de datos aceptados en la cuenta de Google Analytics y, con ellos, si Google actúa como encargado de FIARIL en este servicio.</p>
+    <p class="callout pending">Pendiente de confirmación por FIARIL o su abogado: la calidad en la que Google trata los datos de Google Analytics 4. Depende de los términos de tratamiento de datos aceptados en la cuenta de Analytics de FIARIL y de su configuración para compartir datos con Google, que aún no se han verificado.</p>
     <p>Estos proveedores pueden registrar datos técnicos de la conexión, como la dirección IP, para prestar y proteger su servicio, conforme a sus propias políticas.</p>
   </section>
 
   <section class="clause" id="transferencias">
     <h2><span class="n">{n('transferencias')}</span>Transferencias</h2>
-    <p>FIARIL <strong>no transfiere</strong> sus datos personales a terceros, nacionales o extranjeros. Por lo tanto, no le pedimos consentimiento para transferencias. Las comunicaciones a los proveedores de la sección {n('proveedores')} no son transferencias, porque los tratan por cuenta de FIARIL.</p>
+    <p>FIARIL <strong>no transfiere</strong> sus datos personales a terceros, nacionales o extranjeros. Por lo tanto, no le pedimos consentimiento para transferencias. Las comunicaciones a Netlify, Resend y Google Workspace (sección {n('proveedores')}) no son transferencias, porque estos proveedores tratan los datos por cuenta de FIARIL.</p>
+    <p class="callout pending">Pendiente de confirmación por FIARIL o su abogado: si la comunicación de datos de navegación a Google Analytics 4 es una remisión a un encargado o requiere tratarse como transferencia (sección {n('proveedores')}).</p>
     <p>Solo comunicaríamos sus datos a terceros en los casos en que la Ley no exige su consentimiento (artículo 36), por ejemplo, cuando lo requiera una ley o lo ordene una autoridad competente.</p>
   </section>
 
@@ -199,7 +201,7 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
 
   <section class="clause" id="revocacion">
     <h2><span class="n">{n('revocacion')}</span>Revocación del consentimiento</h2>
-    <p>Puede retirar su aceptación de las cookies de analítica en cualquier momento, sin trámite, desde «Configurar cookies» (sección {n('cookies')}).</p>
+    <p>Puede retirar su aceptación de las cookies de analítica en cualquier momento, sin trámite, desde «Configurar cookies» (sección {n('cookies')}). Esto detiene la medición a partir de ese momento; no elimina los datos que ya se enviaron a Google Analytics.</p>
     <p>Puede revocar en cualquier momento el consentimiento que nos haya otorgado para el tratamiento de sus datos, por los mismos medios y con los mismos requisitos y plazos de la sección {n('procedimiento')}. Tenga en cuenta que no siempre podremos atender su revocación de forma inmediata cuando alguna obligación legal nos exija seguir tratando sus datos, y que revocarlo puede impedirnos continuar con su solicitud o con el proceso de selección.</p>
   </section>
 
@@ -215,14 +217,14 @@ const lista = (o: { label: string }[]) => o.map((x) => x.label).join(', ');
     <table class="data">
       <thead><tr><th scope="col">Tipo</th><th scope="col">Cookies</th><th scope="col">Para qué</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Necesarias (siempre activas)</th><td data-h="Cookies"><code>fiaril_consent</code>, propia, 6 meses</td><td data-h="Para qué">Recordar su decisión sobre las cookies de analítica para no volver a preguntarle en cada página. Solo guarda esa decisión y la versión de este aviso; no contiene datos personales.</td></tr>
-        <tr><th scope="row">Analítica (solo con su aceptación)</th><td data-h="Cookies"><code>_ga</code> y <code>_ga_BFECWFP7KC</code>, de Google Analytics 4, guardadas en el dominio del sitio</td><td data-h="Para qué">Distinguir visitas y sesiones de forma estadística para las finalidades secundarias de la sección {n('finalidades')}. Pueden recopilar los datos técnicos descritos en la sección {n('datos')}: páginas consultadas, interacciones generales, fecha y hora, procedencia, dispositivo, navegador y sistema operativo, ubicación aproximada e identificadores en línea.</td></tr>
+        <tr><th scope="row">Necesarias (siempre activas)</th><td data-h="Cookies"><code>fiaril_consent</code>, propia. Dura 6 meses, un plazo que fijó FIARIL para volver a preguntarle periódicamente</td><td data-h="Para qué">Recordar su decisión sobre las cookies de analítica para no volver a preguntarle en cada página. Solo guarda esa decisión («aceptada» o «rechazada») y la versión de este aviso; no contiene su nombre, su correo ni un identificador asignado a usted.</td></tr>
+        <tr><th scope="row">Analítica (solo con su aceptación)</th><td data-h="Cookies"><code>_ga</code> y otra cuyo nombre empieza por <code>_ga_</code>, de Google Analytics 4, guardadas en el dominio del sitio. Según la configuración predeterminada de Google duran hasta 2 años y se renuevan en cada visita; algunos navegadores las acortan</td><td data-h="Para qué">Distinguir visitas y sesiones de forma estadística para las finalidades secundarias de la sección {n('finalidades')}. Pueden recopilar los datos técnicos descritos en la sección {n('datos')}: páginas consultadas, interacciones generales, fecha y hora, procedencia, dispositivo, navegador y sistema operativo, ubicación aproximada e identificadores en línea.</td></tr>
       </tbody>
     </table>
     <p><strong>Su decisión.</strong> Al entrar al sitio le preguntamos si acepta las cookies de analítica. Mientras no las acepte, el sitio no carga Google Analytics ni crea esas cookies. Si las rechaza, no se cargan. Puede cambiar o retirar su decisión cuando quiera desde «Configurar cookies», al pie de cada página o aquí:</p>
     <p><button type="button" class="btn btn--ghost" data-consent-open hidden>Configurar cookies</button></p>
-    <p>Si retira su aceptación, el sitio deja de enviar datos a Google Analytics y borra las cookies <code>_ga</code> que haya creado en su navegador. Los datos enviados antes de retirarla permanecen en Google Analytics durante el plazo de conservación configurado en la cuenta.</p>
-    <p><strong>Medidas configuradas.</strong> Google Analytics funciona sin Google Signals, sin vinculación con servicios de publicidad y sin identificadores de usuario propios. El sitio no le envía el contenido de los formularios y elimina de las direcciones que reporta los parámetros que no sean del catálogo o de campañas. Estas medidas reducen, pero no eliminan por completo, la posibilidad de que Google trate datos que permitan identificarle, como los identificadores en línea de sus cookies.</p>
+    <p>Si retira su aceptación, el sitio deja de cargar Google Analytics y borra de su navegador las cookies de analítica del sitio. Si Google Analytics ya estaba funcionando en la página que está viendo, el sitio la vuelve a cargar para detenerlo; si en ese momento tiene un formulario a medio llenar, no la recarga para no perder lo que escribió: activa la desactivación que ofrece Google y la medición queda detenida por completo al pasar a otra página. Retirar su aceptación no elimina los datos que ya se enviaron a Google Analytics, que se conservan conforme a la configuración de la cuenta de FIARIL y a las condiciones de Google.</p>
+    <p><strong>Medidas configuradas.</strong> El sitio configura Google Analytics sin Google Signals, sin personalización de anuncios y sin identificadores de usuario propios. No le envía el contenido de los formularios y elimina de las direcciones que reporta los parámetros que no son del catálogo. Estas medidas reducen, pero no eliminan por completo, la posibilidad de que Google trate datos que permitan identificarle, como los identificadores en línea de sus cookies o la dirección IP de su conexión.</p>
     <p><strong>Desde su navegador.</strong> También puede bloquear o eliminar las cookies desde la configuración de su navegador, normalmente en «Privacidad» o «Cookies y datos de sitios». Si elimina la cookie <code>fiaril_consent</code>, el sitio volverá a preguntarle.</p>
     <p>Las tipografías y los demás recursos del sitio se sirven desde el propio sitio. La única llamada a un servicio externo es la de Google Analytics, y solo después de su aceptación.</p>
   </section>

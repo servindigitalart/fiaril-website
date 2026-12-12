@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GA_ID, COOKIE, VERSION, readChoice, apply, start, watchForms, cleanUrl, cleanReferrer, eventFor } from '../src/scripts/consent.ts';
+import { GA_ID, COOKIE, VERSION, readChoice, apply, start, watchForms, cleanUrl, cleanReferrer, eventFor, formsDirty, gaLoaded } from '../src/scripts/consent.ts';
 
 const PROD = 'https://fiarilorthopedics.com.mx';
 
@@ -58,6 +58,11 @@ const watch = (e: ReturnType<typeof env>, root: ParentNode) => watchForms(root, 
   const config = e.win.dataLayer.map((a: IArguments) => [...a]).filter((a: unknown[]) => a[0] === 'config');
   assert.equal(config.length, 1);
   assert.deepEqual(config[0][2], { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: PROD + '/catalogo/', page_referrer: '' });
+  // the sanitized URL is also `set` for every later event, before the config
+  const cmds = e.win.dataLayer.map((a: IArguments) => [...a]);
+  const set = cmds.findIndex((a: unknown[]) => a[0] === 'set');
+  assert.ok(set >= 0 && set < cmds.findIndex((a: unknown[]) => a[0] === 'config'));
+  assert.deepEqual(cmds[set][1], { page_location: PROD + '/catalogo/', page_referrer: '' });
   const consent = e.win.dataLayer.map((a: IArguments) => [...a]).find((a: unknown[]) => a[0] === 'consent');
   assert.deepEqual(consent[2], { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
 }
@@ -73,12 +78,13 @@ assert.equal(readChoice(`a=1; ${COOKIE}=v${VERSION}.denied; b=2`), 'denied');
   apply(e.win, e.doc, 'granted');
   assert.equal(e.jar.get(COOKIE), `v${VERSION}.granted`);
   assert.equal(e.scripts.length, 1);
-  e.jar.set('_ga', 'GA1.1.123.456'); e.jar.set(`_ga_${GA_ID.slice(2)}`, 'GS1.1.x'); e.jar.set('otra', '1'); // as gtag.js would
+  e.jar.set('_ga', 'GA1.1.123.456'); e.jar.set(`_ga_${GA_ID.slice(2)}`, 'GS1.1.x'); e.jar.set('_gid', 'x'); e.jar.set('otra', '1'); e.jar.set('_gax', '1'); // as gtag.js would
+  assert.equal(gaLoaded(e.win), true);
   const p = page('contacto'); watch(e, p.root);
   apply(e.win, e.doc, 'denied');
   assert.equal(e.jar.get(COOKIE), `v${VERSION}.denied`);
   assert.equal(e.win[`ga-disable-${GA_ID}`], true, 'gtag opt-out flag set');
-  assert.deepEqual([...e.jar.keys()].sort(), [COOKIE, 'otra'], 'only our _ga cookies are deleted');
+  assert.deepEqual([...e.jar.keys()].sort(), ['_gax', COOKIE, 'otra'], 'only the Analytics cookies are deleted');
   p.sent.hidden = false; p.obs().fire();
   assert.equal(e.events().length, 0, 'no event after withdrawal');
   // accepting again resumes without a second tag
@@ -87,6 +93,17 @@ assert.equal(readChoice(`a=1; ${COOKIE}=v${VERSION}.denied; b=2`), 'denied');
   assert.equal(e.scripts.length, 1);
   p.sent.hidden = true; p.obs().fire(); p.sent.hidden = false; p.obs().fire();
   assert.equal(e.events().length, 1);
+}
+
+// a reload on withdrawal must never lose what the visitor typed
+{
+  const el = (o: object) => ({ type: 'text', value: '', defaultValue: '', checked: false, defaultChecked: false, ...o });
+  const root = (els: object[]) => ({ querySelectorAll: () => [{ elements: els }] }) as unknown as ParentNode;
+  assert.equal(formsDirty(root([el({}), el({ type: 'hidden', value: 'x', defaultValue: 'x' }), el({ type: 'radio' })])), false);
+  assert.equal(formsDirty(root([el({ value: 'Ana' })])), true);
+  assert.equal(formsDirty(root([el({ type: 'checkbox', checked: true })])), true);
+  assert.equal(formsDirty(root([el({ type: 'file', files: [{}] })])), true);
+  assert.equal(formsDirty({ querySelectorAll: () => [] } as unknown as ParentNode), false);
 }
 
 // ---------- 6–7: never outside production ----------
@@ -122,8 +139,18 @@ assert.equal(eventFor('otro'), null); assert.equal(eventFor(undefined), null);
 assert.equal(cleanUrl(PROD + '/cotizacion/?producto=pfna-femur-titanio&interes=implantes#form'), PROD + '/cotizacion/?interes=implantes');
 assert.equal(cleanUrl(PROD + '/contacto/?email=ana%40example.com&tel=5555555555&nombre=Ana&q=dolor+de+rodilla'), PROD + '/contacto/');
 assert.equal(cleanUrl(PROD + '/catalogo/?material=titanio&material=oro'), PROD + '/catalogo/?material=titanio');
-assert.equal(cleanUrl(PROD + '/?utm_source=newsletter&utm_medium=email&utm_campaign=lanzamiento-2027&gclid=abc'), PROD + '/?utm_source=newsletter&utm_medium=email&utm_campaign=lanzamiento-2027');
+// utm_* is free text anyone can put in a link (a phone number passes any character filter): dropped entirely
+assert.equal(cleanUrl(PROD + '/?utm_source=5512345678&utm_medium=juan.perez&utm_campaign=lanzamiento&gclid=abc'), PROD + '/');
 assert.equal(cleanUrl(PROD + '/?utm_source=ana%40example.com&utm_campaign=hola%20mundo&interes=__proto__'), PROD + '/');
+// the 404 answers any path: Analytics gets /404/, never the typed path or its query
+assert.equal(cleanUrl(PROD + '/contacto/ana@example.com/5512345678?interes=implantes#x', '/404/'), PROD + '/404/');
+{
+  const e = env(PROD + '/ana.perez@example.com/', granted); start(e.win, e.doc, '/404/');
+  const cfg = e.win.dataLayer.map((a: IArguments) => [...a]).find((a: unknown[]) => a[0] === 'config');
+  assert.equal(cfg[2].page_location, PROD + '/404/');
+  const f = env(PROD + '/x@y.mx/'); apply(f.win, f.doc, 'granted', '/404/');
+  assert.equal(f.win.dataLayer.map((a: IArguments) => [...a]).find((a: unknown[]) => a[0] === 'config')[2].page_location, PROD + '/404/');
+}
 assert.equal(cleanReferrer(PROD + '/catalogo/x/?producto=y#z', 'fiarilorthopedics.com.mx'), PROD + '/catalogo/x/');
 assert.equal(cleanReferrer('https://mail.example.com/inbox/ana@example.com?id=9', 'fiarilorthopedics.com.mx'), 'https://mail.example.com/');
 assert.equal(cleanReferrer('', 'fiarilorthopedics.com.mx'), '');
@@ -151,6 +178,9 @@ if (fs.existsSync(dist)) {
     // the loader code (with the gtag.js URL as a string) ships inline; a <script src> to Google never does
     assert.doesNotMatch(h, /<script[^>]*\ssrc="[^"]*(googletagmanager|google-analytics)/, `${rel}: no static Google tag`);
     const banners = (h.match(/<section[^>]*data-consent-banner hidden/g) || []).length;
+    const notFound = rel === '404.html';
+    assert.equal(/<meta name="referrer" content="origin">/.test(h), notFound, `${rel}: referrer policy origin only on the 404`);
+    assert.equal(/data-ga-path="\/404\/"/.test(h), notFound, `${rel}: /404/ replaces the path only on the 404`);
     if (rel.startsWith('lab/')) {
       assert.equal(banners, 0, `${rel}: no banner in the Lab`);
       assert.ok(!h.includes(GA_ID), `${rel}: no Measurement ID in the Lab`);
@@ -160,6 +190,8 @@ if (fs.existsSync(dist)) {
       assert.match(h, /data-consent-open hidden[^>]*>Configurar cookies</, `${rel}: footer link`);
     }
   }
+  const css = fs.readdirSync(path.join(dist, '_astro')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(dist, '_astro', f), 'utf8')).join('');
+  assert.match(css, /html:has\(\[data-consent-banner\]:not\(\[hidden\]\)\)\{scroll-padding-bottom:var\(--consent-h/, 'fields scroll above the banner');
   console.log(`consent: ${pages.length} built pages checked`);
 }
 console.log('consent.test: ok');
