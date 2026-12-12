@@ -1,0 +1,103 @@
+---
+// Cookie banner and preferences (D-076). Shown until the visitor decides; accepting and rejecting weigh the same.
+// Non-modal: it never blocks the page or the forms. The preferences are a native <dialog> (focus trap, Esc).
+// Any [data-consent-open] button on the page (footer, privacy notice) reopens the preferences; they stay hidden
+// without JavaScript, where nothing is measured anyway. Not rendered in /lab/ (see Base.astro).
+---
+<section class="consent" data-consent-banner hidden aria-labelledby="consent-title">
+  <div class="consent-text">
+    <h2 id="consent-title" class="consent-title">Cookies de analítica</h2>
+    <p>Con su permiso usamos Google Analytics para saber, de forma estadística, qué páginas se consultan y mejorar el sitio. No enviamos a Google los datos que escribe en los formularios. Puede cambiar su decisión cuando quiera. <a href="/privacidad/#cookies">Aviso de privacidad</a></p>
+  </div>
+  <div class="consent-actions">
+    <button type="button" class="btn" data-consent="granted">Aceptar analítica</button>
+    <button type="button" class="btn" data-consent="denied">Rechazar</button>
+    <button type="button" class="consent-more" data-consent-open>Configurar</button>
+  </div>
+</section>
+
+<dialog class="consent-dialog" data-consent-dialog aria-labelledby="consent-dialog-title">
+  <form method="dialog" class="consent-form" data-consent-form>
+    <h2 id="consent-dialog-title" class="consent-title">Configurar cookies</h2>
+    <div class="consent-row">
+      <div>
+        <p class="consent-name">Necesarias</p>
+        <p class="t-meta">Guardan solo su decisión sobre las cookies (<code>fiaril_consent</code>, 6 meses). Sin ellas el sitio volvería a preguntarle en cada página.</p>
+      </div>
+      <p class="consent-always t-meta">Siempre activas</p>
+    </div>
+    <div class="consent-row">
+      <div>
+        <label class="consent-name" for="consent-analytics">Analítica (Google Analytics 4)</label>
+        <p class="t-meta" id="consent-analytics-h">Páginas consultadas, procedencia general de la visita, dispositivo y navegador, de forma estadística. Cookies <code>_ga</code> y <code>_ga_BFECWFP7KC</code>.</p>
+      </div>
+      <input class="consent-switch" type="checkbox" role="switch" id="consent-analytics" aria-describedby="consent-analytics-h" data-consent-analytics />
+    </div>
+    <p class="t-meta">Más información en el <a href="/privacidad/#cookies">aviso de privacidad</a>.</p>
+    <div class="consent-actions">
+      <button type="submit" class="btn" value="save">Guardar preferencias</button>
+      <button type="submit" class="btn btn--ghost" value="cancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  import { apply, start, watchForms, type Choice } from '../scripts/consent.ts';
+
+  // On form pages Vite bundles this with forms.ts in one module: this code must never throw into the forms.
+  // Fail-safe: if anything here breaks, the banner stays hidden and nothing is measured.
+  try {
+    const banner = document.querySelector<HTMLElement>('[data-consent-banner]')!;
+    const dialog = document.querySelector<HTMLDialogElement>('[data-consent-dialog]')!;
+    const box = dialog.querySelector<HTMLInputElement>('[data-consent-analytics]')!;
+    let choice = start(window, document);
+    banner.hidden = choice !== null;
+    watchForms(document, window, MutationObserver);
+
+    const decide = (c: Choice) => { apply(window, document, c); choice = c; banner.hidden = true; };
+    banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+      b.addEventListener('click', () => decide(b.dataset.consent as Choice)));
+    document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((b) => {
+      b.hidden = false;
+      b.addEventListener('click', () => { box.checked = choice === 'granted'; dialog.returnValue = ''; dialog.showModal(); });
+    });
+    dialog.addEventListener('close', () => { if (dialog.returnValue === 'save') decide(box.checked ? 'granted' : 'denied'); });
+  } catch (e) {
+    console.error('consent', e);
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed; inset: auto var(--space-s) var(--space-s); z-index: var(--z-toast);
+    display: grid; gap: var(--space-s); max-width: 60rem; margin-inline: auto; padding: var(--space-m);
+    background: var(--color-surface-raised); color: var(--color-text);
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-overlay);
+  }
+  @media (min-width: 64em) { .consent { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-l); } }
+  .consent[hidden] { display: none; }
+  .consent-title { margin: 0 0 var(--space-2xs); font-size: var(--step-0); font-weight: var(--weight-heading); }
+  .consent p { margin: 0; font-size: var(--step--1); line-height: 1.5; }
+  .consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .consent-more {
+    min-height: 44px; padding: 0 var(--space-xs); border: 0; background: none; cursor: pointer;
+    font: var(--weight-ui) var(--step--1) / 1 var(--font-sans); color: var(--color-text);
+    text-decoration: underline; text-underline-offset: 0.2em;
+  }
+
+  .consent-dialog {
+    width: min(36rem, calc(100% - 2 * var(--space-s))); padding: var(--space-m);
+    background: var(--color-surface-raised); color: var(--color-text);
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-overlay);
+  }
+  .consent-dialog::backdrop { background: color-mix(in srgb, var(--orbital-navy) 45%, transparent); }
+  .consent-form { display: grid; gap: var(--space-s); }
+  .consent-row {
+    display: grid; grid-template-columns: 1fr auto; gap: var(--space-s); align-items: start;
+    padding-block: var(--space-s); border-top: var(--border-width) solid var(--color-border);
+  }
+  .consent-name { display: block; margin: 0 0 var(--space-2xs); font-weight: var(--weight-heading); }
+  .consent-always { white-space: nowrap; }
+  .consent-form code { font-size: 0.95em; }
+  .consent-switch { width: 1.5rem; height: 1.5rem; margin: 0.15rem 0 0; accent-color: var(--color-primary); cursor: pointer; }
+</style>
